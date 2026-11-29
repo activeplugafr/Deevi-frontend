@@ -12,7 +12,10 @@ export function Card({
   as: Tag = "div",
   interactive,
   ...rest
-}: React.HTMLAttributes<HTMLElement> & { as?: React.ElementType; interactive?: boolean }) {
+}: React.HTMLAttributes<HTMLElement> & {
+  as?: React.ElementType;
+  interactive?: boolean;
+}) {
   return (
     <Tag
       className={cn(
@@ -32,9 +35,11 @@ export function Card({
 export function Badge({
   children,
   className,
+  icon,
 }: {
   children: React.ReactNode;
   className?: string;
+  icon?: React.ReactNode;
 }) {
   return (
     <span
@@ -43,6 +48,11 @@ export function Badge({
         className,
       )}
     >
+      {icon && (
+        <span className="inline-flex shrink-0 [&>svg]:size-3.5" aria-hidden>
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );
@@ -113,7 +123,13 @@ export function VerifiedTick({ className }: { className?: string }) {
 }
 
 /** Full "Verified" pill (blue wash + tick), matching the Stitch verified badge. */
-export function VerifiedPill({ label = "Verified", className }: { label?: string; className?: string }) {
+export function VerifiedPill({
+  label = "Verified",
+  className,
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
     <Badge className={cn("bg-brand-50 text-brand-700", className)}>
       <VerifiedTick className="!h-3.5 !w-3.5" />
@@ -161,47 +177,106 @@ export function Field({
 const controlBase =
   "w-full rounded-control border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-muted outline-none transition focus:border-brand-600 focus:ring-[3px] focus:ring-brand-600/15 disabled:bg-canvas disabled:text-muted";
 
+// Icon slot inside a control. Clicks pass through to the control, except on buttons.
+const iconSlot =
+  "pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center text-muted [&>svg]:size-4 [&>button]:pointer-events-auto";
+
 export const Input = ({
+  className,
+  wrapperClassName,
+  invalid,
+  leftIcon,
+  rightIcon,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  invalid?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+  /** Styles the wrapper, which is only rendered when an icon is passed. */
+  wrapperClassName?: string;
+}) => {
+  const input = (
+    <input
+      className={cn(
+        controlBase,
+        "h-11",
+        !!leftIcon && "pl-10",
+        !!rightIcon && "pr-10",
+        invalid &&
+          "border-danger-600 focus:border-danger-600 focus:ring-danger-600/15",
+        className,
+      )}
+      {...props}
+    />
+  );
+
+  if (!leftIcon && !rightIcon) return input;
+
+  return (
+    <div className={cn("relative w-full", wrapperClassName)}>
+      {leftIcon && <span className={cn(iconSlot, "left-3.5")}>{leftIcon}</span>}
+      {input}
+      {rightIcon && (
+        <span className={cn(iconSlot, "right-3.5")}>{rightIcon}</span>
+      )}
+    </div>
+  );
+};
+
+export const Textarea = ({
   className,
   invalid,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) => (
-  <input
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  invalid?: boolean;
+}) => (
+  <textarea
     className={cn(
       controlBase,
-      "h-11",
-      invalid && "border-danger-600 focus:border-danger-600 focus:ring-danger-600/15",
+      "py-2.5 min-h-[96px] resize-y",
+      invalid && "border-danger-600",
       className,
     )}
     {...props}
   />
 );
 
-export const Textarea = ({
-  className,
-  invalid,
-  ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) => (
-  <textarea
-    className={cn(controlBase, "py-2.5 min-h-[96px] resize-y", invalid && "border-danger-600", className)}
-    {...props}
-  />
-);
-
 export const Select = ({
   className,
+  wrapperClassName,
   children,
+  leftIcon,
   ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement>) => (
-  <select
-    className={cn(controlBase, "h-11 pr-8 appearance-none bg-no-repeat", className)}
-    style={{
-      backgroundImage:
-        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7688' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-      backgroundPosition: "right 10px center",
-    }}
-    {...props}
-  >
-    {children}
-  </select>
-);
+}: React.SelectHTMLAttributes<HTMLSelectElement> & {
+  leftIcon?: React.ReactNode;
+  /** Styles the wrapper, which is only rendered when an icon is passed. */
+  wrapperClassName?: string;
+}) => {
+  const select = (
+    <select
+      className={cn(
+        controlBase,
+        "h-11 pr-8 appearance-none bg-no-repeat",
+        !!leftIcon && "pl-10",
+        className,
+      )}
+      style={{
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7688' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+        backgroundPosition: "right 10px center",
+      }}
+      {...props}
+    >
+      {children}
+    </select>
+  );
+
+  if (!leftIcon) return select;
+
+  return (
+    <div className={cn("relative w-full", wrapperClassName)}>
+      <span className={cn(iconSlot, "left-3.5")}>{leftIcon}</span>
+      {select}
+    </div>
+  );
+};
