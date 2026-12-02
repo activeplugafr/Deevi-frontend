@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { authApi, usersApi } from "@/lib/api";
+import { authApi, notificationsApi, usersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth/context";
 import { messageFor } from "@/lib/errors";
 import { useToast } from "@/components/ui/Toast";
@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/bits";
-import { IconBell, IconClock } from "@/components/ui/icons";
+import { IconBell } from "@/components/ui/icons";
+import { getPushPermissionState, subscribeToPush, unsubscribeFromPush } from "@/lib/push";
 
 export function SettingsPanel() {
   const { logout } = useAuth();
@@ -22,10 +23,32 @@ export function SettingsPanel() {
   const [pwBusy, setPwBusy] = useState(false);
   const [deactivate, setDeactivate] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [prefsLoading, setPrefsLoading] = useState(true);
   const [jobAlerts, setJobAlerts] = useState(true);
   const [messageAlerts, setMessageAlerts] = useState(true);
   const [verificationAlerts, setVerificationAlerts] = useState(true);
   const [marketingAlerts, setMarketingAlerts] = useState(false);
+
+  useEffect(() => {
+    setPushPermission(getPushPermissionState());
+    let mounted = true;
+    (async () => {
+      try {
+        const prefs = await notificationsApi.preferences();
+        if (!mounted) return;
+        setNotificationsEnabled(prefs.in_app_enabled);
+        setPushEnabled(prefs.push_enabled);
+      } catch {
+        // Keep defaults; settings page should still be usable.
+      } finally {
+        if (mounted) setPrefsLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   async function changePassword() {
     if (pw.next.length < 8) {
@@ -45,6 +68,43 @@ export function SettingsPanel() {
       toast.error(messageFor(err));
     } finally {
       setPwBusy(false);
+    }
+  }
+
+  async function toggleInApp(enabled: boolean) {
+    setNotificationsEnabled(enabled);
+    try {
+      await notificationsApi.updatePreferences({ inAppEnabled: enabled });
+      toast.success(enabled ? "In-app notifications enabled." : "In-app notifications disabled.");
+    } catch (err) {
+      setNotificationsEnabled(!enabled);
+      toast.error(messageFor(err));
+    }
+  }
+
+  async function togglePush(enabled: boolean) {
+    setPushBusy(true);
+    try {
+      if (enabled) {
+        const result = await subscribeToPush();
+        setPushPermission(getPushPermissionState());
+        if (!result.ok) {
+          toast.error(result.reason);
+          return;
+        }
+        await notificationsApi.updatePreferences({ pushEnabled: true });
+        setPushEnabled(true);
+        toast.success("Background push notifications enabled.");
+      } else {
+        await unsubscribeFromPush();
+        await notificationsApi.updatePreferences({ pushEnabled: false });
+        setPushEnabled(false);
+        toast.success("Background push notifications disabled on this device.");
+      }
+    } catch (err) {
+      toast.error(messageFor(err));
+    } finally {
+      setPushBusy(false);
     }
   }
 
@@ -77,44 +137,53 @@ export function SettingsPanel() {
 
       {/* Notification preferences */}
       <Card className="mt-6 p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-base font-semibold text-ink">Notifications</h2>
-            <p className="mt-1 text-sm text-muted">
-              Choose which updates you receive. Important alerts (verification decisions, job
-              selection, disputes) are always sent.
-            </p>
-          </div>
-          <Toggle
-            checked={notificationsEnabled}
-            onChange={(v) => {
-              setNotificationsEnabled(v);
-              toast.success(v ? "Notifications enabled." : "Notifications disabled.");
-            }}
-            label="Receive notifications"
-          />
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-ink">Notifications</h2>
+          <p className="mt-1 text-sm text-muted">
+            Manage in-app and background push notifications. Background push requires browser
+            permission and works on supported browsers, including installed PWAs.
+          </p>
         </div>
         <div className="space-y-3">
-          <div className="flex items-center justify-between py-2 border-b border-line last:border-0">
-            <span className="text-sm text-ink">New job alerts</span>
-            <Toggle checked={jobAlerts} onChange={setJobAlerts} label="Job alerts" />
+          <div className="flex items-center justify-between py-2 border-b border-line">
+            <div>
+              <p className="text-sm text-ink">In-app notifications</p>
+              <p className="text-xs text-muted">Show updates in your Deevi notification feed.</p>
+            </div>
+            <Toggle
+              checked={notificationsEnabled}
+              onChange={toggleInApp}
+              label="In-app notifications"
+              disabled={prefsLoading}
+            />
           </div>
-          <div className="flex items-center justify-between py-2 border-b border-line last:border-0">
-            <span className="text-sm text-ink">Messages &amp; conversations</span>
-            <Toggle checked={messageAlerts} onChange={setMessageAlerts} label="Message alerts" />
-          </div>
-          <div className="flex items-center justify-between py-2 border-b border-line last:border-0">
-            <span className="text-sm text-ink">Verification &amp; account updates</span>
-            <Toggle checked={verificationAlerts} onChange={setVerificationAlerts} label="Verification alerts" />
-          </div>
-          <div className="flex items-center justify-between py-2 border-b border-line last:border-0">
-            <span className="text-sm text-ink">Promotions &amp; marketing</span>
-            <Toggle checked={marketingAlerts} onChange={setMarketingAlerts} label="Marketing" />
+          <div className="flex items-center justify-between py-2 border-b border-line">
+            <div>
+              <p className="text-sm text-ink">Background push notifications</p>
+              <p className="text-xs text-muted">
+                Receive alerts when Deevi is closed, in background, or your phone is locked.
+              </p>
+              {pushPermission === "denied" && (
+                <p className="mt-1 text-xs text-danger-600">
+                  Browser permission is denied. Enable notifications in browser/site settings, then try again.
+                </p>
+              )}
+              {pushPermission === "unsupported" && (
+                <p className="mt-1 text-xs text-muted">
+                  This browser does not support Web Push notifications.
+                </p>
+              )}
+            </div>
+            <Toggle
+              checked={pushEnabled}
+              onChange={togglePush}
+              label="Background push notifications"
+              disabled={prefsLoading || pushBusy || pushPermission === "unsupported"}
+            />
           </div>
         </div>
         <p className="mt-3 text-xs text-muted">
-          <IconBell size={14} className="mr-1" /> Notifications appear in your Notifications feed and as in-app alerts
-          for important events.
+          <IconBell size={14} className="mr-1 inline" /> Important account and job updates may still appear in-app.
         </p>
       </Card>
 

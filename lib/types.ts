@@ -594,6 +594,30 @@ export interface Notification {
   created_at: string;
 }
 
+export interface NotificationPreferences {
+  user_id: string;
+  in_app_enabled: boolean;
+  email_enabled: boolean;
+  push_enabled: boolean;
+  sms_enabled: boolean;
+  muted_types: string[];
+}
+
+export interface UpdateNotificationPreferencesInput {
+  inAppEnabled?: boolean;
+  emailEnabled?: boolean;
+  pushEnabled?: boolean;
+  smsEnabled?: boolean;
+  mutedTypes?: string[];
+}
+
+export interface RegisterPushSubscriptionInput {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: { p256dh: string; auth: string };
+  deviceLabel?: string;
+}
+
 // ---- Storage ---------------------------------------------------------------
 
 export interface UploadTicket {
