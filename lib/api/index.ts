@@ -37,6 +37,9 @@ import type {
   ReportCategory,
   Dispute,
   Notification,
+  NotificationPreferences,
+  UpdateNotificationPreferencesInput,
+  RegisterPushSubscriptionInput,
   UploadTicket,
   StorageBucket,
   JobStatus,
@@ -281,6 +284,16 @@ export const notificationsApi = {
   markRead: (id: string) => http.patch<void>(`/notifications/${id}/read`),
   markAllRead: () => http.patch<void>("/notifications/read-all"),
   archive: (id: string) => http.del<void>(`/notifications/${id}`),
+  preferences: () => http.get<NotificationPreferences>("/notifications/preferences"),
+  updatePreferences: (input: UpdateNotificationPreferencesInput) =>
+    http.patch<NotificationPreferences>("/notifications/preferences", input),
+  pushPublicKey: () => http.get<{ publicKey: string }>("/notifications/push/public-key"),
+  registerPushSubscription: (input: RegisterPushSubscriptionInput) =>
+    http.post<void>("/notifications/push-subscriptions", input),
+  unregisterPushSubscription: (endpoint: string) =>
+    http.del<void>("/notifications/push-subscriptions", { endpoint }),
+  registerPushToken: (token: string) => http.post<void>("/notifications/push-tokens", { token }),
+  removePushToken: (token: string) => http.del<void>(`/notifications/push-tokens/${encodeURIComponent(token)}`),
 };
 
 // ---- Storage ---------------------------------------------------------------
