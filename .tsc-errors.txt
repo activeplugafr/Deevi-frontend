@@ -1,0 +1,302 @@
+﻿app/(customer)/discover/[slug]/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+app/(customer)/discover/[slug]/page.tsx(20,68): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(21,16): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(34,11): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+app/(customer)/discover/[slug]/page.tsx(36,31): error TS2339: Property 'name' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(37,34): error TS2339: Property 'description' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(45,43): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(59,24): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/discover/[slug]/page.tsx(59,35): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/(customer)/home/page.tsx(6,10): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+app/(customer)/home/page.tsx(6,24): error TS2305: Module '"@/lib/api"' has no exported member 'customersApi'.
+app/(customer)/home/page.tsx(6,38): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/(customer)/home/page.tsx(98,7): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+app/(customer)/home/page.tsx(127,38): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/home/page.tsx(128,25): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/home/page.tsx(128,36): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/(customer)/home/page.tsx(241,25): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/home/page.tsx(252,21): error TS2339: Property 'items' does not exist on type '{}'.
+app/(customer)/home/page.tsx(252,32): error TS7006: Parameter 'job' implicitly has an 'any' type.
+app/(customer)/jobs/[id]/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/(customer)/jobs/[id]/page.tsx(5,19): error TS2305: Module '"@/lib/api"' has no exported member 'applicationsApi'.
+app/(customer)/jobs/[id]/page.tsx(5,36): error TS2305: Module '"@/lib/api"' has no exported member 'messagesApi'.
+app/(customer)/jobs/[id]/page.tsx(6,20): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/(customer)/jobs/[id]/page.tsx(39,26): error TS2339: Property 'engagement' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(63,62): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(84,41): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(85,40): error TS2339: Property 'urgency' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(87,100): error TS2339: Property 'title' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(89,18): error TS2339: Property 'service_name' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(89,68): error TS2339: Property 'created_at' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(99,94): error TS2339: Property 'neighbourhood' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(99,113): error TS2339: Property 'city' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(99,123): error TS2339: Property 'state' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(100,62): error TS2339: Property 'budget_min' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(100,78): error TS2339: Property 'budget_max' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(100,94): error TS2339: Property 'budget_type' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(101,63): error TS2339: Property 'applications_count' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(102,22): error TS2339: Property 'preferred_start_at' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(102,126): error TS2339: Property 'preferred_start_at' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(121,76): error TS2339: Property 'description' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(122,14): error TS2339: Property 'additional_notes' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(125,80): error TS2339: Property 'additional_notes' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(131,12): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(135,74): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(142,50): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(155,151): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(174,12): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(187,34): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(187,49): error TS2339: Property 'applications_count' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(187,80): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(188,41): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(188,60): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(193,71): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(208,20): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(209,22): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(210,27): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(212,25): error TS2339: Property 'status' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(214,61): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(227,36): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(231,93): error TS2339: Property 'id' does not exist on type '{}'.
+app/(customer)/jobs/[id]/page.tsx(258,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/(customer)/jobs/[id]/page.tsx(283,28): error TS7006: Parameter 'a' implicitly has an 'any' type.
+app/(customer)/jobs/new/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/(customer)/jobs/new/page.tsx(19,15): error TS2305: Module '"@/lib/types"' has no exported member 'CreateJobInput'.
+app/(customer)/jobs/new/page.tsx(19,31): error TS2305: Module '"@/lib/types"' has no exported member 'ServiceLocationInput'.
+app/(customer)/jobs/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/(customer)/jobs/page.tsx(5,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/(customer)/jobs/page.tsx(36,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/(customer)/jobs/page.tsx(98,31): error TS7006: Parameter 'job' implicitly has an 'any' type.
+app/(customer)/profile/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'usersApi'.
+app/(customer)/profile/page.tsx(4,20): error TS2305: Module '"@/lib/api"' has no exported member 'customersApi'.
+app/(customer)/profile/page.tsx(43,9): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+app/(customer)/profile/page.tsx(45,61): error TS2339: Property 'jobs_posted_count' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(46,59): error TS2339: Property 'jobs_completed_count' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(49,30): error TS2339: Property 'rating_count' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(49,57): error TS2339: Property 'rating_average' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(50,30): error TS2339: Property 'rating_count' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(50,71): error TS2339: Property 'rating_average' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(64,33): error TS2339: Property 'length' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(66,24): error TS2339: Property 'map' does not exist on type '{}'.
+app/(customer)/profile/page.tsx(66,29): error TS7006: Parameter 'loc' implicitly has an 'any' type.
+app/admin/jobs/[id]/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/jobs/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/jobs/page.tsx(6,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/admin/jobs/page.tsx(26,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/admin/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/reports/[id]/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/reports/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/reports/page.tsx(6,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/admin/reports/page.tsx(28,31): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/admin/services/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/services/page.tsx(16,30): error TS2305: Module '"@/lib/types"' has no exported member 'ServiceCategory'.
+app/admin/services/page.tsx(16,47): error TS2305: Module '"@/lib/types"' has no exported member 'Service'.
+app/admin/services/page.tsx(52,18): error TS2339: Property 'items' does not exist on type '{}'.
+app/admin/services/page.tsx(52,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+app/admin/services/page.tsx(138,47): error TS2339: Property 'items' does not exist on type '{}'.
+app/admin/services/page.tsx(138,59): error TS7006: Parameter 'c' implicitly has an 'any' type.
+app/admin/services/page.tsx(147,18): error TS2339: Property 'items' does not exist on type '{}'.
+app/admin/services/page.tsx(147,29): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/admin/services/page.tsx(167,35): error TS2339: Property 'items' does not exist on type '{}'.
+app/admin/users/[id]/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/users/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/users/page.tsx(6,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/admin/users/page.tsx(25,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/admin/verification/[id]/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/verification/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'adminApi'.
+app/admin/verification/page.tsx(6,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/admin/verification/page.tsx(22,31): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/artisan/active/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/artisan/active/page.tsx(5,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/artisan/active/page.tsx(16,15): error TS2305: Module '"@/lib/types"' has no exported member 'JobSummary'.
+app/artisan/active/page.tsx(28,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/artisan/active/page.tsx(50,29): error TS7006: Parameter 'job' implicitly has an 'any' type.
+app/artisan/applications/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'applicationsApi'.
+app/artisan/applications/page.tsx(6,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+app/artisan/applications/page.tsx(17,15): error TS2305: Module '"@/lib/types"' has no exported member 'Application'.
+app/artisan/applications/page.tsx(32,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+app/artisan/applications/page.tsx(57,29): error TS7006: Parameter 'a' implicitly has an 'any' type.
+app/artisan/jobs/[id]/page.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'jobsApi'.
+app/artisan/jobs/[id]/page.tsx(37,71): error TS2339: Property 'status' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(46,18): error TS2339: Property 'service_name' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(48,38): error TS2339: Property 'urgency' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(50,103): error TS2339: Property 'title' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(52,26): error TS2339: Property 'neighbourhood' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(52,45): error TS2339: Property 'city' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(52,55): error TS2339: Property 'state' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(52,85): error TS2339: Property 'published_at' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(52,105): error TS2339: Property 'created_at' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(61,34): error TS2339: Property 'budget_min' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(61,50): error TS2339: Property 'budget_max' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(61,66): error TS2339: Property 'budget_type' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(63,68): error TS2339: Property 'budget_type' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(65,89): error TS2339: Property 'neighbourhood' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(65,108): error TS2339: Property 'city' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(65,118): error TS2339: Property 'state' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(66,22): error TS2339: Property 'preferred_start_at' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(67,94): error TS2339: Property 'preferred_start_at' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(69,60): error TS2339: Property 'applications_count' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(81,47): error TS2339: Property 'status' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(100,73): error TS2339: Property 'description' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(101,16): error TS2339: Property 'additional_notes' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(104,82): error TS2339: Property 'additional_notes' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(107,16): error TS2339: Property 'preferred_time_notes' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(110,20): error TS2339: Property 'preferred_time_notes' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(116,87): error TS2339: Property 'id' does not exist on type '{}'.
+app/artisan/jobs/[id]/page.tsx(117,101): error TS2339: Property 'id' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'artisansApi'.
+app/artisan/onboarding/page.tsx(5,23): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+app/artisan/onboarding/page.tsx(49,21): error TS2339: Property 'headline' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(50,25): error TS2339: Property 'business_name' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(51,16): error TS2339: Property 'bio' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(52,29): error TS2339: Property 'years_of_experience' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(52,69): error TS2339: Property 'years_of_experience' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(53,21): error TS2339: Property 'base_city' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(54,22): error TS2339: Property 'base_state' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(56,26): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(56,54): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(56,68): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/artisan/onboarding/page.tsx(192,29): error TS2339: Property 'map' does not exist on type '{}'.
+app/artisan/onboarding/page.tsx(192,34): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+app/artisan/onboarding/page.tsx(196,40): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'artisansApi'.
+app/artisan/profile/page.tsx(5,23): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+app/artisan/profile/page.tsx(5,37): error TS2305: Module '"@/lib/api"' has no exported member 'storageApi'.
+app/artisan/profile/page.tsx(19,15): error TS2305: Module '"@/lib/types"' has no exported member 'PublicArtisan'.
+app/artisan/profile/page.tsx(32,19): error TS2339: Property 'business_name' does not exist on type '{}'.
+app/artisan/profile/page.tsx(32,48): error TS2339: Property 'first_name' does not exist on type '{}'.
+app/artisan/profile/page.tsx(32,63): error TS2339: Property 'last_name' does not exist on type '{}'.
+app/artisan/profile/page.tsx(33,22): error TS2339: Property 'verification_status' does not exist on type '{}'.
+app/artisan/profile/page.tsx(39,16): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(51,14): error TS2339: Property 'id' does not exist on type '{}'.
+app/artisan/profile/page.tsx(52,48): error TS2339: Property 'id' does not exist on type '{}'.
+app/artisan/profile/page.tsx(79,27): error TS2339: Property 'avatar_url' does not exist on type '{}'.
+app/artisan/profile/page.tsx(79,53): error TS2339: Property 'first_name' does not exist on type '{}'.
+app/artisan/profile/page.tsx(79,78): error TS2339: Property 'last_name' does not exist on type '{}'.
+app/artisan/profile/page.tsx(84,17): error TS2339: Property 'headline' does not exist on type '{}'.
+app/artisan/profile/page.tsx(84,70): error TS2339: Property 'headline' does not exist on type '{}'.
+app/artisan/profile/page.tsx(86,20): error TS2339: Property 'rating_count' does not exist on type '{}'.
+app/artisan/profile/page.tsx(88,36): error TS2339: Property 'rating_average' does not exist on type '{}'.
+app/artisan/profile/page.tsx(88,75): error TS2339: Property 'rating_average' does not exist on type '{}'.
+app/artisan/profile/page.tsx(88,113): error TS2339: Property 'rating_count' does not exist on type '{}'.
+app/artisan/profile/page.tsx(97,13): error TS2339: Property 'bio' does not exist on type '{}'.
+app/artisan/profile/page.tsx(97,86): error TS2339: Property 'bio' does not exist on type '{}'.
+app/artisan/profile/page.tsx(109,22): error TS2339: Property 'availability_status' does not exist on type '{}'.
+app/artisan/profile/page.tsx(125,13): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/profile/page.tsx(125,28): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/profile/page.tsx(127,17): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/profile/page.tsx(127,31): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(127,34): error TS7006: Parameter 'i' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(145,13): error TS2339: Property 'service_areas' does not exist on type '{}'.
+app/artisan/profile/page.tsx(145,33): error TS2339: Property 'service_areas' does not exist on type '{}'.
+app/artisan/profile/page.tsx(147,17): error TS2339: Property 'service_areas' does not exist on type '{}'.
+app/artisan/profile/page.tsx(147,36): error TS7006: Parameter 'area' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(147,42): error TS7006: Parameter 'i' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(163,37): error TS2339: Property 'services' does not exist on type '{}'.
+app/artisan/profile/page.tsx(163,58): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(166,33): error TS2339: Property 'service_areas' does not exist on type '{}'.
+app/artisan/profile/page.tsx(313,23): error TS2339: Property 'map' does not exist on type '{}'.
+app/artisan/profile/page.tsx(313,28): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+app/artisan/profile/page.tsx(317,34): error TS7006: Parameter 's' implicitly has an 'any' type.
+app/page.tsx(7,10): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+app/page.tsx(41,32): error TS2339: Property 'items' does not exist on type '{}'.
+app/page.tsx(41,79): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+app/page.tsx(41,84): error TS7006: Parameter 'c' implicitly has an 'any' type.
+app/page.tsx(118,50): error TS7006: Parameter 'name' implicitly has an 'any' type.
+components/artisan/ApplyModal.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'applicationsApi'.
+components/artisan/ApplyModal.tsx(4,27): error TS2305: Module '"@/lib/api"' has no exported member 'storageApi'.
+components/artisan/ArtisanProfileView.tsx(3,10): error TS2305: Module '"@/lib/api"' has no exported member 'artisansApi'.
+components/artisan/ArtisanProfileView.tsx(43,20): error TS2345: Argument of type '{}' is not assignable to parameter of type 'JsonRecord'.
+  Index signature for type 'string' is missing in type '{}'.
+components/artisan/DocumentUploader.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'artisansApi'.
+components/artisan/DocumentUploader.tsx(84,7): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+components/artisan/DocumentUploader.tsx(84,21): error TS2339: Property 'length' does not exist on type '{}'.
+components/artisan/DocumentUploader.tsx(86,17): error TS2339: Property 'map' does not exist on type '{}'.
+components/artisan/DocumentUploader.tsx(86,22): error TS7006: Parameter 'd' implicitly has an 'any' type.
+components/artisan/DocumentUploader.tsx(105,23): error TS2339: Property 'length' does not exist on type '{}'.
+components/artisan/FeedJobCard.tsx(7,15): error TS2305: Module '"@/lib/types"' has no exported member 'FeedJob'.
+components/artisan/FeedJobCard.tsx(15,41): error TS7006: Parameter 'm' implicitly has an 'any' type.
+components/artisan/FeedJobCard.tsx(15,44): error TS7006: Parameter 'i' implicitly has an 'any' type.
+components/artisan/JobFeed.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'feedApi'.
+components/artisan/JobFeed.tsx(5,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+components/artisan/JobFeed.tsx(31,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+components/artisan/JobFeed.tsx(61,101): error TS7006: Parameter 'j' implicitly has an 'any' type.
+components/artisan/JobFeed.tsx(110,31): error TS7006: Parameter 'job' implicitly has an 'any' type.
+components/artisan/VerificationGate.tsx(9,15): error TS2724: '"@/lib/types"' has no exported member named 'ArtisanApplicationStatus'. Did you mean 'ApplicationStatus'?
+components/customer/Category.tsx(2,10): error TS2305: Module '"@/lib/types"' has no exported member 'CatalogueTreeCategory'.
+components/jobs/ApplicationCard.tsx(6,10): error TS2305: Module '"@/lib/api"' has no exported member 'applicationsApi'.
+components/jobs/ApplicationCard.tsx(6,27): error TS2305: Module '"@/lib/api"' has no exported member 'messagesApi'.
+components/jobs/ApplicationCard.tsx(16,15): error TS2305: Module '"@/lib/types"' has no exported member 'Application'.
+components/jobs/JobCard.tsx(6,15): error TS2305: Module '"@/lib/types"' has no exported member 'JobSummary'.
+components/jobs/LocationStep.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'customersApi'.
+components/jobs/LocationStep.tsx(10,15): error TS2305: Module '"@/lib/types"' has no exported member 'ServiceLocationInput'.
+components/jobs/LocationStep.tsx(119,25): error TS7006: Parameter 'loc' implicitly has an 'any' type.
+components/jobs/ReviewModal.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'reviewsApi'.
+components/jobs/ServicePicker.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'catalogueApi'.
+components/jobs/ServicePicker.tsx(47,18): error TS2339: Property 'items' does not exist on type '{}'.
+components/jobs/ServicePicker.tsx(47,29): error TS7006: Parameter 's' implicitly has an 'any' type.
+components/jobs/ServicePicker.tsx(68,25): error TS2339: Property 'items' does not exist on type '{}'.
+components/layout/NotificationsBell.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'notificationsApi'.
+components/messaging/ConversationList.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'messagesApi'.
+components/messaging/ConversationList.tsx(5,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+components/messaging/ConversationList.tsx(13,15): error TS2305: Module '"@/lib/types"' has no exported member 'Conversation'.
+components/messaging/ConversationList.tsx(18,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+components/messaging/ConversationList.tsx(40,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+components/messaging/ConversationThread.tsx(5,10): error TS2305: Module '"@/lib/api"' has no exported member 'messagesApi'.
+components/messaging/ConversationThread.tsx(17,15): error TS2305: Module '"@/lib/types"' has no exported member 'Message'.
+components/messaging/ConversationThread.tsx(92,20): error TS2339: Property 'counterparty' does not exist on type '{}'.
+components/messaging/ConversationThread.tsx(103,18): error TS2339: Property 'job' does not exist on type '{}'.
+components/messaging/ConversationThread.tsx(105,26): error TS2339: Property 'job' does not exist on type '{}'.
+components/shared/NotificationsFeed.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'notificationsApi'.
+components/shared/NotificationsFeed.tsx(5,10): error TS2305: Module '"@/lib/hooks"' has no exported member 'usePaginated'.
+components/shared/NotificationsFeed.tsx(16,15): error TS2305: Module '"@/lib/types"' has no exported member 'Notification'.
+components/shared/NotificationsFeed.tsx(47,6): error TS7006: Parameter 'p' implicitly has an 'any' type.
+components/shared/NotificationsFeed.tsx(95,29): error TS7006: Parameter 'n' implicitly has an 'any' type.
+components/shared/ReportModal.tsx(4,10): error TS2305: Module '"@/lib/api"' has no exported member 'reportsApi'.
+components/shared/SettingsPanel.tsx(5,19): error TS2305: Module '"@/lib/api"' has no exported member 'usersApi'.
+features/admin/api/admin.api.ts(25,52): error TS2345: Argument of type 'AdminUserListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'AdminUserListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'AdminUserListParams'.
+features/admin/api/admin.api.ts(38,81): error TS2345: Argument of type 'VerificationQueueParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'VerificationQueueParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'VerificationQueueParams'.
+features/admin/api/admin.api.ts(53,65): error TS2345: Argument of type 'AdminJobListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'AdminJobListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'AdminJobListParams'.
+features/admin/api/admin.api.ts(58,51): error TS2345: Argument of type 'AdminReportListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'AdminReportListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'AdminReportListParams'.
+features/admin/api/admin.api.ts(74,53): error TS2345: Argument of type 'AdminDisputeListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'AdminDisputeListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'AdminDisputeListParams'.
+features/applications/api/applications.api.ts(15,60): error TS2345: Argument of type 'ApplicationListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'ApplicationListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'ApplicationListParams'.
+features/applications/api/applications.api.ts(35,73): error TS2345: Argument of type 'ApplicationListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'ApplicationListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'ApplicationListParams'.
+features/customers/api/customers.api.ts(28,57): error TS2345: Argument of type 'CustomerArtisanListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'CustomerArtisanListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'CustomerArtisanListParams'.
+features/jobs/api/feed.api.ts(8,48): error TS2345: Argument of type 'FeedJobsParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'FeedJobsParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'FeedJobsParams'.
+features/jobs/api/jobs.api.ts(16,51): error TS2345: Argument of type 'JobListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'JobListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'JobListParams'.
+features/jobs/api/jobs.api.ts(19,58): error TS2345: Argument of type 'JobListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'JobListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'JobListParams'.
+features/messaging/api/messages.api.ts(17,57): error TS2345: Argument of type 'ConversationListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'ConversationListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'ConversationListParams'.
+features/messaging/api/messages.api.ts(27,67): error TS2345: Argument of type 'MessagePageParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'MessagePageParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'MessagePageParams'.
+features/notifications/api/notifications.api.ts(7,57): error TS2345: Argument of type 'NotificationListParams | undefined' is not assignable to parameter of type 'Query | undefined'.
+  Type 'NotificationListParams' is not assignable to type 'Query'.
+    Index signature for type 'string' is missing in type 'NotificationListParams'.
+lib/customer_api_hooks.ts(11,10): error TS2305: Module '"./api"' has no exported member 'customersApi'.
+lib/upload.ts(3,10): error TS2305: Module '"@/lib/api"' has no exported member 'storageApi'.
+lib/useArtisanStatus.ts(3,10): error TS2305: Module '"@/lib/api"' has no exported member 'artisansApi'.
+lib/useUnread.ts(3,10): error TS2305: Module '"@/lib/api"' has no exported member 'messagesApi'.
