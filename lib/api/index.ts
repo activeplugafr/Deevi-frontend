@@ -48,6 +48,7 @@ import type {
   AdminUser,
   Urgency,
   DocumentType,
+  CustomerUserResponse,
 } from "@/lib/types";
 
 // ---- Auth ------------------------------------------------------------------
@@ -122,6 +123,7 @@ export const customersApi = {
   saveArtisan: (artisanId: string) =>
     http.post<unknown>(`/customers/saved/${artisanId}`, artisanId),
   removeSavedArtisan: (artisanId: string) => http.del<void>(`/customers/saved/${artisanId}`),
+  publicProfile: (id: string) => http.get<CustomerUserResponse>(`/customers/${id}`),
 
 
 };

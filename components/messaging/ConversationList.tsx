@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { messagesApi } from "@/lib/api";
-import { usePaginated } from "@/lib/hooks";
+import { artisansApi, customersApi, messagesApi } from "@/lib/api";
+import { useAsync, usePaginated } from "@/lib/hooks";
 import { Avatar } from "@/components/ui/primitives";
 import { AsyncBoundary, EmptyState, SkeletonList } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/Pagination";
@@ -11,6 +11,7 @@ import { fullName, timeAgo } from "@/lib/format";
 import { IconChat } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import type { Conversation } from "@/lib/types";
+import { primaryRole, useAuth } from "@/lib/auth/context";
 
 /** Shared conversation list. `basePath` is /messages for customers, /artisan/messages for artisans. */
 export function ConversationList({ basePath }: { basePath: string }) {
@@ -18,6 +19,7 @@ export function ConversationList({ basePath }: { basePath: string }) {
     (p) => messagesApi.list({ page: p, limit: 20 }),
     [],
   );
+
 
   return (
     <div>
@@ -48,12 +50,19 @@ export function ConversationList({ basePath }: { basePath: string }) {
 }
 
 function ConversationRow({ conversation: c, href }: { conversation: Conversation; href: string }) {
+  //  const { data: apiCustomer, loading: apiLoading, error: apiError, reload: apiReload } = useAsync(
+  //     () => customersApi.publicProfile(c.customer_id),
+  //     [c.customer_id],
+  //   );
+  const { role } = useAuth()
   const cp = c.counterparty;
-  const name = cp?.business_name || fullName(cp?.first_name, cp?.last_name, "Conversation");
+
+  // const name = (`${apiCustomer?.user.firstName} ${apiCustomer?.user.lastName}` || "Conversational");
+  const name = (role === 'ARTISAN' ? `${c?.customer?.firstName} ${c?.customer?.lastName}` : `${c?.artisan?.firstName} ${c?.artisan?.lastName}`  || "Conversational");
   const unread = c.unread_count > 0;
   return (
     <Link href={href} className="flex items-center gap-3 p-3.5 transition hover:bg-canvas">
-      <Avatar src={cp?.avatar_url} firstName={cp?.first_name} lastName={cp?.last_name} size={44} />
+      <Avatar src={cp?.avatar_url} firstName={role === 'ARTISAN' ? `${c?.customer?.firstName}` : `${c?.artisan?.firstName}`} lastName={role === 'ARTISAN' ?  `${c?.customer?.lastName}` : `${c?.artisan?.lastName}`} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className={cn("truncate text-sm", unread ? "font-bold text-ink" : "font-semibold text-ink")}>{name}</p>

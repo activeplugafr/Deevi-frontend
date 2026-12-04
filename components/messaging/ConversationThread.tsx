@@ -34,7 +34,8 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
     // API returns newest-first pages; show oldest-at-top.
     const ordered = [...res.items].reverse();
     setMessages(ordered);
-    setHasMore(res.meta.hasNextPage);
+    // setHasMore(res.meta.hasNextPage);
+    // setHasMore(res.meta.hasMore || false);
     messagesApi.markRead(id).catch(() => {});
     return res;
   }, [id]);
@@ -51,7 +52,8 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
       const res = await messagesApi.messages(id, { limit: 30, before: oldest.created_at });
       const older = [...res.items].reverse();
       setMessages((m) => [...older, ...m]);
-      setHasMore(res.meta.hasNextPage);
+      // setHasMore(res.meta.hasNextPage);
+    // setHasMore(res.meta.hasMore || false);
     } catch (err) {
       toast.error(messageFor(err));
     } finally {
@@ -99,7 +101,7 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
         <BackLink href={backHref} label="" />
         <Avatar src={cp?.avatar_url} firstName={cp?.first_name} lastName={cp?.last_name} size={38} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{name}</p>
+          <Link href={``}><p className="truncate text-sm font-semibold text-ink">{name}</p></Link>
           {convo.job?.title && (
             <Link href="#" className="truncate text-xs text-muted">
               Re: {convo.job.title}
