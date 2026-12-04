@@ -18,9 +18,6 @@ import { getSession, setSession, clearSession, type StoredSession } from "@/lib/
 
 const BASE = process.env.NEXT_PUBLIC_DEEVI_API_URL;
 
-console.log(BASE, "BASE")
-
-
 
 type Query = Record<string, unknown>;
 

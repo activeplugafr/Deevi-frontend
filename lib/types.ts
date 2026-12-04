@@ -110,6 +110,7 @@ export interface PaginationMeta {
   total: number;
   totalPages: number;
   hasNextPage: boolean;
+  hasMore?: boolean;
   hasPreviousPage: boolean;
 }
 
@@ -443,6 +444,19 @@ export interface PublicArtisan {
   [key: string]: unknown;
 }
 
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  memberSince: string;
+}
+
+export interface CustomerUserResponse {
+  user: User;
+}
+
 export interface ArtisanService {
   id?: string;
   service_id: string;
@@ -500,6 +514,13 @@ export interface ArtisanApplicationStatus {
 
 // ---- Messaging -------------------------------------------------------------
 
+export interface ConversationUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+}
+
 export interface Conversation {
   id: string;
   job_post_id: string;
@@ -512,6 +533,9 @@ export interface Conversation {
   message_count: number;
   // Backend joins a counterparty + job snapshot on GET /conversations/{id}.
   counterparty?: PublicArtisan & { first_name?: string | null; last_name?: string | null };
+
+  customer: ConversationUser | null;
+  artisan: ConversationUser | null;
   job?: JobSummary | null;
   [key: string]: unknown;
 }
