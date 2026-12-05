@@ -55,6 +55,8 @@ export function AppShell({
   const { user, role } = useAuth();
   const profileHref = role === "ARTISAN" ? "/artisan/profile" : role === "ADMIN" ? "/admin/profile" : "/profile";
 
+  const isDashboard = pathname === "/home";
+
   return (
     <div className="flex min-h-screen bg-canvas">
       {/* Desktop sidebar */}
@@ -150,7 +152,7 @@ export function AppShell({
         </header>
 
         <main className="min-w-0 flex-1 pb-24 md:pb-10">
-          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</div>
+          <div className={`mx-auto max-w-6xl  ${isDashboard && role === 'CUSTOMER' ? "px-4 py-6 sm:px-6" : "px-4 py-6 sm:px-6"}`}>{children}</div>
         </main>
       </div>
 

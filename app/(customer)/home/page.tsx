@@ -102,12 +102,12 @@ export default function CustomerHome() {
       {/* Hero prompt */}
       <section 
       // className="rounded-2xl bg-brand-600 px-5 py-6 text-white sm:px-7 sm:py-8"
-  //       className="relative isolate overflow-hidden rounded-2xl bg-cover bg-center px-5 py-6 sm:px-7 sm:py-8"
-  // style={{
-  //   backgroundImage: "url('/banner.jpg')",
-  // }}
+        className="relative isolate overflow-hidden rounded-2xl bg-cover bg-center px-5 py-6 sm:px-7 sm:py-8"
+  style={{
+    backgroundImage: "url('/banner.jpg')",
+  }}
       >
-          {/* <div className="absolute inset-0 -z-10 bg-black/55" /> */}
+          <div className="absolute inset-0 -z-10 bg-black/55" />
         <h1 className="text-xl font-bold sm:text-2xl text-brand-300">
           Hi{user?.firstName ? `, ${user.firstName}` : ""} — what do you need
           help with?
