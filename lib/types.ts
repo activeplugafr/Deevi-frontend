@@ -45,7 +45,9 @@ export type ApplicationStatus =
   | "ACCEPTED"
   | "REJECTED"
   | "WITHDRAWN"
-  | "EXPIRED";
+  | "EXPIRED"
+  | "APPROVED"
+  ;
 
 export type PriceType = "FIXED" | "HOURLY" | "DAILY" | "NEGOTIABLE";
 export type DurationUnit = "MINUTE" | "HOUR" | "DAY" | "WEEK";
@@ -231,7 +233,26 @@ export interface Location {
   notes: string | null;
   is_default: boolean;
   created_at: string;
+  lga: string | null;
 }
+
+/** Saved-location create/update body (camelCase, matching the backend DTO). */
+export interface CreateLocationInput {
+  label: string;
+  addressLine?: string;
+  neighbourhood?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
+  notes?: string;
+  source?: Exclude<LocationSource, "SAVED">;
+  isDefault?: boolean;
+  lga?: string;
+}
+
+export type UpdateLocationInput = Partial<CreateLocationInput>;
 
 // ---- Jobs ------------------------------------------------------------------
 
@@ -270,6 +291,7 @@ export interface JobDetail extends JobSummary {
   latitude?: number | null;
   longitude?: number | null;
   location_notes?: string | null;
+  transport_fare?: number;
   payment_mode?: string;
   expires_at?: string | null;
   customer_id?: string;
@@ -413,8 +435,28 @@ export interface Application {
   created_at: string;
   // Artisan snapshot the backend joins in for the customer's review screen.
   artisan?: PublicArtisan | null;
+  artisan_profiles?: ArtisanProfile ;
   job?: JobSummary | null;
   [key: string]: unknown;
+}
+
+export interface ArtisanProfile {
+  id: string;
+  availability_status: "AVAILABLE" | "UNAVAILABLE";
+  base_city: string;
+  business_name: string;
+  headline: string;
+  is_premium: boolean;
+  jobs_completed_count: number;
+  rating_average: number;
+  rating_count: number;
+  years_of_experience: number;
+  users: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    avatar_url: string | null;
+  };
 }
 
 // ---- Artisan ---------------------------------------------------------------
@@ -441,6 +483,14 @@ export interface PublicArtisan {
   services?: ArtisanService[];
   service_areas?: ServiceArea[];
   portfolio?: PortfolioItem[];
+  /** The backend joins the account row on directory listings. */
+  users?: {
+    id?: string;
+    first_name?: string | null;
+    last_name?: string | null;
+    avatar_url?: string | null;
+    phone?: string | null;
+  };
   [key: string]: unknown;
 }
 
@@ -549,6 +599,13 @@ export interface Message {
   attachment_url: string | null;
   read_at: string | null;
   created_at: string;
+}
+
+/** Keyset-paginated message page. The backend returns oldest-first `items`. */
+export interface MessagePage {
+  items: Message[];
+  hasMore: boolean;
+  nextCursor: string | null;
 }
 
 // ---- Reviews ---------------------------------------------------------------

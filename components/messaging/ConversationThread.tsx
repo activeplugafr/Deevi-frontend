@@ -31,11 +31,10 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
   // Initial page of messages + mark read.
   const { loading: msgLoading, error: msgError } = useAsync(async () => {
     const res = await messagesApi.messages(id, { limit: 30 });
-    // API returns newest-first pages; show oldest-at-top.
-    const ordered = [...res.items].reverse();
-    setMessages(ordered);
-    // setHasMore(res.meta.hasNextPage);
-    // setHasMore(res.meta.hasMore || false);
+    // The backend returns each page oldest-first. Sort defensively so the
+    // thread is always oldest-at-top / newest-at-bottom, and drop duplicates.
+    setMessages((current) => mergeMessages(current, res.items));
+    setHasMore(res.hasMore);
     messagesApi.markRead(id).catch(() => {});
     return res;
   }, [id]);
@@ -50,10 +49,8 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
     try {
       const oldest = messages[0];
       const res = await messagesApi.messages(id, { limit: 30, before: oldest.created_at });
-      const older = [...res.items].reverse();
-      setMessages((m) => [...older, ...m]);
-      // setHasMore(res.meta.hasNextPage);
-    // setHasMore(res.meta.hasMore || false);
+      setMessages((current) => mergeMessages(current, res.items));
+      setHasMore(res.hasMore);
     } catch (err) {
       toast.error(messageFor(err));
     } finally {
@@ -69,7 +66,7 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
     setBody("");
     try {
       const msg = await messagesApi.send(id, { body: text });
-      setMessages((m) => [...m, msg]);
+      setMessages((current) => mergeMessages(current, [msg]));
       requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }));
     } catch (err) {
       toast.error(messageFor(err));
@@ -101,7 +98,7 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
         <BackLink href={backHref} label="" />
         <Avatar src={cp?.avatar_url} firstName={cp?.first_name} lastName={cp?.last_name} size={38} />
         <div className="min-w-0 flex-1">
-          <Link href={``}><p className="truncate text-sm font-semibold text-ink">{name}</p></Link>
+          <Link href={cp?.artisan_id ? `/artisans/${cp?.artisan_id}` : "#"}><p className="truncate text-sm font-semibold text-ink">{name}</p></Link>
           {convo.job?.title && (
             <Link href="#" className="truncate text-xs text-muted">
               Re: {convo.job.title}
@@ -167,6 +164,14 @@ export function ConversationThread({ id, backHref }: { id: string; backHref: str
         </button>
       </form>
     </div>
+  );
+}
+
+function mergeMessages(current: Message[], incoming: Message[]): Message[] {
+  const byId = new Map<string, Message>();
+  for (const message of [...current, ...incoming]) byId.set(message.id, message);
+  return [...byId.values()].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
   );
 }
 

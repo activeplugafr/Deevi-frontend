@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usersApi, customersApi } from "@/lib/api";
 import { useAsync } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth/context";
 import { messageFor } from "@/lib/errors";
 import { useToast } from "@/components/ui/Toast";
-import { Card, Avatar, Field, Input } from "@/components/ui/primitives";
+import { Card, Avatar, Field, Input, Select } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PageHeader } from "@/components/ui/bits";
 import { Stars } from "@/components/ui/bits";
 import { fullName } from "@/lib/format";
+import { STATE_OPTIONS, fetchLgas, type Lga } from "@/lib/locations";
 import { IconMapPin, IconPlus } from "@/components/ui/icons";
 
 export default function CustomerProfile() {
@@ -69,7 +70,7 @@ export default function CustomerProfile() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-ink">{loc.label}</p>
                   <p className="truncate text-xs text-muted">
-                    {[loc.neighbourhood, loc.city, loc.state].filter(Boolean).join(", ") || "Saved location"}
+                    {[loc.neighbourhood, loc.city, loc.lga, loc.state].filter(Boolean).join(", ") || "Saved location"}
                   </p>
                 </div>
                 {loc.is_default && (
@@ -193,21 +194,50 @@ function EditProfileModal({
 
 function AddLocationModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
-  const [form, setForm] = useState({ label: "", neighbourhood: "", city: "", state: "" });
+  const [form, setForm] = useState({ label: "", neighbourhood: "", city: "", lga: "", state: "" });
+  const [lgas, setLgas] = useState<Lga[]>([]);
+  const [lgaLoading, setLgaLoading] = useState(false);
+  const [lgaError, setLgaError] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (k: "label" | "neighbourhood" | "city") => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  useEffect(() => {
+    if (!form.state || form.state === "Ogun") {
+      setLgas([]);
+      setLgaLoading(false);
+      setLgaError("");
+      return;
+    }
+
+    const controller = new AbortController();
+    setLgaLoading(true);
+    setLgaError("");
+
+    fetchLgas(form.state, controller.signal)
+      .then((result) => setLgas(result))
+      .catch((error) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setLgaError("Unable to load LGAs. Please try again.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLgaLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [form.state]);
+
   async function save() {
-    if (!form.label.trim() || !form.city.trim()) return;
+    if (!form.label.trim() || !form.state.trim() || !form.lga.trim()) return;
     setBusy(true);
     try {
       await customersApi.createLocation({
         label: form.label.trim(),
         neighbourhood: form.neighbourhood.trim() || undefined,
-        city: form.city.trim(),
-        state: form.state.trim() || undefined,
-        country: "Ng",
+        city: form.city.trim() || undefined,
+        lga: form.lga.trim(),
+        state: form.state.trim(),
+        country: "NG",
         source: "MANUAL",
       });
       onSaved();
@@ -226,17 +256,62 @@ function AddLocationModal({ onClose, onSaved }: { onClose: () => void; onSaved: 
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} loading={busy} disabled={!form.label.trim() || !form.city.trim()}>Save location</Button>
+          <Button onClick={save} loading={busy} disabled={!form.label.trim() || !form.state.trim() || !form.lga.trim()}>Save location</Button>
         </>
       }
     >
       <div className="space-y-4">
         <Field label="Label" required hint="e.g. Home, Shop, Mum's place"><Input value={form.label} onChange={set("label")} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Neighbourhood"><Input value={form.neighbourhood} onChange={set("neighbourhood")} /></Field>
-          <Field label="City" required><Input value={form.city} onChange={set("city")} /></Field>
+          <Field label="Neighbourhood"><Input value={form.neighbourhood} onChange={set("neighbourhood")} placeholder="e.g. Obalende" /></Field>
+          <Field label="City / area"><Input value={form.city} onChange={set("city")} placeholder="e.g. Lagos Island" /></Field>
         </div>
-        <Field label="State"><Input value={form.state} onChange={set("state")} /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="State" required>
+            <Select
+              value={form.state}
+              onChange={(e) => {
+                const state = e.target.value;
+                setForm((f) => ({
+                  ...f,
+                  state,
+                  lga: state === "Ogun" ? "Ado-Odo/Ota" : "",
+                }));
+              }}
+            >
+              <option value="">Select State</option>
+              {STATE_OPTIONS.map((state) => (
+                <option key={state.id} value={state.name}>
+                  {state.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Local Government Area" required error={lgaError || undefined}>
+            <Select
+              value={form.lga}
+              disabled={!form.state || lgaLoading}
+              onChange={(e) => setForm((f) => ({ ...f, lga: e.target.value }))}
+            >
+              <option value="">
+                {!form.state
+                  ? "Select a state first"
+                  : lgaLoading
+                    ? "Loading LGAs..."
+                    : "Select LGA"}
+              </option>
+              {form.state === "Ogun" ? (
+                <option value="Ado-Odo/Ota">Ado-Odo/Ota</option>
+              ) : (
+                lgas.map((lga) => (
+                  <option key={lga.id} value={lga.name_en}>
+                    {lga.name_en}
+                  </option>
+                ))
+              )}
+            </Select>
+          </Field>
+        </div>
       </div>
     </Modal>
   );

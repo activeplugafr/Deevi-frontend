@@ -17,7 +17,7 @@ import { ReviewModal } from "@/components/jobs/ReviewModal";
 import { ReportModal } from "@/components/shared/ReportModal";
 import { ApplicationCard } from "@/components/jobs/ApplicationCard";
 import { areaLabel, budgetLabel, dateTime, fullName, humanize, naira } from "@/lib/format";
-import { IconMapPin, IconClock, IconChat, IconCheck, IconFlag, IconShield } from "@/components/ui/icons";
+import { IconMapPin, IconClock, IconChat, IconCheck, IconFlag, IconShield, IconSend } from "@/components/ui/icons";
 
 const OPEN_STATES = ["PUBLISHED", "RECEIVING_APPLICATIONS"];
 const ENGAGED_STATES = ["ARTISAN_SELECTED", "ACCEPTED", "IN_PROGRESS"];
@@ -67,6 +67,30 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
     }
   }
 
+  /** Shares the artisan-facing job link so the customer can send it to saved artisans. */
+  async function shareJob() {
+    if (!job) return;
+    const url = `${window.location.origin}/artisan/jobs/${job.id}`;
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({
+          title: job.title,
+          text: `Can you help with this? ${job.title}`,
+          url,
+        });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Job link copied — send it to your saved artisans.");
+    } catch {
+      toast.error("Couldn't copy the link. Try again or copy it from the address bar.");
+    }
+  }
+
   const artisanName = (() => {
     const ar = (engagement as Record<string, unknown> | null)?.artisan as Record<string, unknown> | undefined;
     return ar
@@ -88,6 +112,11 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
           <p className="mt-1 text-sm text-muted">
             {job.service_name ?? "Service"} · Posted {dateTime(job.created_at)}
           </p>
+          {OPEN_STATES.includes(job.status) && (
+            <Button variant="secondary" size="sm" className="mt-3" onClick={shareJob}>
+              <IconSend size={16} /> Share with saved artisans
+            </Button>
+          )}
         </div>
       </div>
 
@@ -98,6 +127,7 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
               <dl className="space-y-3 text-sm">
                 <Param icon={<IconMapPin size={15} />} label="Location" value={areaLabel(job.neighbourhood, job.city, job.state)} />
                 <Param label="Budget" value={budgetLabel(job.budget_min, job.budget_max, job.budget_type)} />
+                <Param label="Transport fare" value={String(naira(job.transport_fare))} />
                 <Param label="Applications" value={String(job.applications_count)} />
                 {job.preferred_start_at && <Param icon={<IconClock size={15} />} label="Preferred start" value={dateTime(job.preferred_start_at)} />}
               </dl>

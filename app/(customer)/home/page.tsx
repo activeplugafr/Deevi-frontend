@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { catalogueApi, customersApi, jobsApi } from "@/lib/api";
+import { catalogueApi, jobsApi } from "@/lib/api";
 import { useAsync, useDebounced } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth/context";
 import { Card } from "@/components/ui/primitives";
@@ -22,6 +22,7 @@ import {
 import { timeAgo } from "@/lib/format";
 import type { CategoryGroup } from "@/lib/types";
 import { CategoryGroups } from "@/components/customer/Category";
+import { DiscoverArtisans } from "@/components/customer/DiscoverArtisans";
 
 const GROUP_META: Record<
   CategoryGroup,
@@ -69,18 +70,6 @@ export default function CustomerHome() {
     [debounced],
   );
   const { data: recent } = useAsync(() => jobsApi.mine({ limit: 3 }), []);
-
-  const { data: artisans, loading: artisansLoading } = useAsync(
-    () => customersApi.artisans(),
-    [],
-  );
-  const { data: savedArtisans, loading: savedArtisansLoading } = useAsync(
-    () => customersApi.savedArtisans(),
-    [],
-  );
-  // const { data: tree, loading: treeLoading } = useAsync(() => catalogueApi.tree(), []);
-
-  console.log(artisans, "artts");
 
   function goToJob(serviceId: string, serviceName: string) {
     const params = new URLSearchParams({ serviceId, serviceName });
@@ -199,6 +188,9 @@ export default function CustomerHome() {
           )}
         </div>
       </section>
+
+      {/* Discover artisans */}
+      <DiscoverArtisans />
 
       {/* Browse categories */}
       {/* <section>
