@@ -40,6 +40,7 @@ export function ArtisanProfileView({ artisanId }: { artisanId: string }) {
   const data: ProfileArtisan | null = apiArtisan ? normalizeApi(apiArtisan) : mock ? normalizeMock(mock) : null;
   const loading = apiLoading && !mock;
   const error = apiError && !mock ? apiError : null;
+  console.log(data, 'data')
 
   if (loading) return <Loading label="Loading profile…" />;
   if (error || !data) return <ErrorState error={error} onRetry={apiReload} />;
@@ -167,10 +168,22 @@ function normalizeApi(a: JsonRecord): ProfileArtisan {
     avatarUrl: asStr(a, "avatar_url"),
     baseRate: null,
     baseRateLabel: null,
-    services: asArr(a, "services").map((s) => ({
-      name: asStr(s, "service_name") ?? asStr(s, "name") ?? "Service",
-      price_min: asNum(s, "price_min"),
-    })),
+    // services: asArr(a, "services").map((s) => ({
+    //   name: asStr(s, "name") ?? asStr(s, "name") ?? "Service",
+    //   price_min: asNum(s, "price_min"),
+    // })),
+    services: asArr(a, "services").map((s) => {
+  const service = s.services as JsonRecord | null;
+  const subService = s.sub_services as JsonRecord | null;
+
+  return {
+    name:
+      asStr(subService, "name") ??
+      asStr(service, "name") ??
+      "Service",
+    price_min: asNum(s, "price_min"),
+  };
+}),
     serviceAreas: asArr(a, "service_areas").map((area) => ({
       neighbourhood: asStr(area, "neighbourhood"),
       city: asStr(area, "city"),

@@ -203,26 +203,33 @@ function AddLocationModal({ onClose, onSaved }: { onClose: () => void; onSaved: 
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
-    if (!form.state || form.state === "Ogun") {
-      setLgas([]);
-      setLgaLoading(false);
+    const controller = new AbortController();
+
+    async function load() {
+      if (!form.state || form.state === "Ogun") {
+        setLgas([]);
+        setLgaLoading(false);
+        setLgaError("");
+        return;
+      }
+
+      setLgaLoading(true);
       setLgaError("");
-      return;
+
+      try {
+        const result = await fetchLgas(form.state, controller.signal);
+        if (!controller.signal.aborted) setLgas(result);
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+        if (!controller.signal.aborted) {
+          setLgaError("Unable to load LGAs. Please try again.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLgaLoading(false);
+      }
     }
 
-    const controller = new AbortController();
-    setLgaLoading(true);
-    setLgaError("");
-
-    fetchLgas(form.state, controller.signal)
-      .then((result) => setLgas(result))
-      .catch((error) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        setLgaError("Unable to load LGAs. Please try again.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLgaLoading(false);
-      });
+    load();
 
     return () => controller.abort();
   }, [form.state]);

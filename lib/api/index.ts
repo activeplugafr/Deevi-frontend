@@ -26,6 +26,7 @@ import type {
   Application,
   CreateApplicationInput,
   PublicArtisan,
+  SavedArtisanRecord,
   ArtisanService,
   ServiceArea,
   VerificationDocument,
@@ -122,7 +123,7 @@ export const customersApi = {
     http.patch<Location>(`/customers/me/locations/${id}`, input),
   removeLocation: (id: string) => http.del<void>(`/customers/me/locations/${id}`),
   artisans: (params?: CustomerArtisanListParams) => http.get<Paginated<PublicArtisan>>("/customers/artisans", params),
-  savedArtisans: () => http.get<PublicArtisan[] | Paginated<PublicArtisan>>("/customers/saved"),
+  savedArtisans: () => http.get<SavedArtisanRecord[]>("/customers/saved"),
   artisanSavedStatus: (artisanId: string) => http.get<unknown>(`/customers/${artisanId}/saved-status`),
   saveArtisan: (artisanId: string) =>
     http.post<unknown>(`/customers/saved/${artisanId}`, artisanId),

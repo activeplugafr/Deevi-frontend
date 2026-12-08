@@ -41,34 +41,35 @@ export function LocationStep({
   const [lgaError, setLgaError] = useState("");
 
   useEffect(() => {
-    const selectedState = STATE_OPTIONS.find(
-      (item) => item.name === value.state
-    );
-
-    if (!selectedState) {
-      setLgas([]);
-      setLgaError("");
-      setLgaLoading(false);
-      return;
-    }
-
     const controller = new AbortController();
-    const stateName = selectedState.name;
 
     async function loadLgas() {
+      const selectedState = STATE_OPTIONS.find(
+        (item) => item.name === value.state
+      );
+
+      if (!selectedState) {
+        setLgas([]);
+        setLgaError("");
+        setLgaLoading(false);
+        return;
+      }
+
       setLgaLoading(true);
       setLgaError("");
       setLgas([]);
 
       try {
-        const result = await fetchLgas(stateName, controller.signal);
-        setLgas(result);
+        const result = await fetchLgas(selectedState.name, controller.signal);
+        if (!controller.signal.aborted) setLgas(result);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
           return;
         }
 
-        setLgaError("Unable to load LGAs. Please try again.");
+        if (!controller.signal.aborted) {
+          setLgaError("Unable to load LGAs. Please try again.");
+        }
       } finally {
         if (!controller.signal.aborted) {
           setLgaLoading(false);

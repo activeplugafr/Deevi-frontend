@@ -494,6 +494,28 @@ export interface PublicArtisan {
   [key: string]: unknown;
 }
 
+/** Account snapshot joined onto saved-artisan rows (GET /customers/saved). */
+export interface SavedArtisanAccount {
+  id?: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  avatar_url?: string | null;
+}
+
+/** Row shape returned by GET /customers/saved (a plain array, newest first). */
+export interface SavedArtisanRecord {
+  id: string;
+  created_at: string;
+  artisan:
+    | (PublicArtisan & {
+        /** The saved-artisan query aliases the joined account as `user`. */
+        user?: SavedArtisanAccount | null;
+      })
+    | null;
+}
+
 
 export interface User {
   id: string;
