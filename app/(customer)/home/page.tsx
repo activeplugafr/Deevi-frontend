@@ -82,31 +82,29 @@ export default function CustomerHome() {
   }
 
   return (
-    <div 
-    className="space-y-6"
-     
-    >
-          <div className="absolute inset-0 -z-10 bg-black/55" />
+    <div className="space-y-6">
+      <div className="absolute inset-0 -z-10 bg-black/55" />
 
       {/* Hero prompt */}
-      <section 
-      // className="rounded-2xl bg-brand-600 px-5 py-6 text-white sm:px-7 sm:py-8"
+      <section
+        // className="rounded-2xl bg-brand-600 px-5 py-6 text-white sm:px-7 sm:py-8"
         className="relative isolate overflow-hidden rounded-2xl bg-cover bg-center px-5 py-6 sm:px-7 sm:py-8"
-  style={{
-    backgroundImage: "url('/banner.jpg')",
-  }}
+        style={{
+          backgroundImage: "url('/banner.jpg')",
+        }}
       >
-          <div className="absolute inset-0 -z-10 bg-black/55" />
+        <div className="absolute inset-0 -z-10 bg-black/55" />
         <h1 className="text-xl font-bold sm:text-2xl text-brand-300">
-          Hi{user?.firstName ? `, ${user.firstName}` : ""} — what do you need
-          help with?
+          Hi{user?.firstName ? `, ${user.firstName}` : "there"} — what service
+          do you need today?
         </h1>
         <p className="mt-1 text-sm text-brand-100">
-          Describe it in your own words. We&apos;ll match you with the right
-          artisans.
+          {/* Describe it in your own words. We&apos;ll match you with the right
+          artisans. */}
+          Find the right help for every task.
         </p>
         <div className="relative mt-4">
-          <Input
+          {/* <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="e.g. fix my leaking kitchen pipe"
@@ -117,9 +115,9 @@ export default function CustomerHome() {
                 // className="pointer-events-none absolut left-3.5 top-1/2 -translate-y-1/2 text-muted"
               />
             }
-          />
+          /> */}
           {/* Search results dropdown */}
-          {debounced.trim().length >= 2 ? (
+          {/* {debounced.trim().length >= 2 ? (
             <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
               {searching ? (
                 <div className="flex items-center gap-2 px-4 py-3 text-sm text-muted">
@@ -165,27 +163,52 @@ export default function CustomerHome() {
                 </Link>
               </div>
             </div>
-          ) : (
-            <div className=" z-20 mt-2 py-3 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+          ) : ( */}
+            <div className="z-20 mt-2 py-3 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
               <div className="px-4 pb-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-3">
-                  Popular searches
+                  Explore services
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {SEARCH_SUGGESTIONS.map((term) => (
-                    <button
-                      key={term}
-                      onClick={() => pickSuggestion(term)}
-                      className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-ink hover:bg-canvas transition"
-                    >
-                      <span>{term}</span>
-                      <IconChevronRight size={14} className="text-muted" />
-                    </button>
-                  ))}
-                </div>
+
+                {treeLoading ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div key={i} className="skeleton h-9 rounded-lg" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {(tree ?? [])
+                      .flatMap((category) =>
+                        (category.services ?? []).map((service) => ({
+                          id: service.id,
+                          name: service.name,
+                        })),
+                      )
+                      .slice(0, 12)
+                      .map((service) => (
+                        <button
+                          key={service.id}
+                          onClick={() => goToJob(service.id, service.name)}
+                          className="flex items-center  cursor-pointer justify-between gap-2 px-3 py-2 text-sm text-ink hover:bg-canvas transition"
+                        >
+                          <span>{service.name}</span>
+                          <IconChevronRight size={14} className="text-muted" />
+                        </button>
+                      ))}
+
+                    {(tree ?? []).every(
+                      (category) => !category.services?.length,
+                    ) && (
+                      <p className="col-span-2 text-sm text-muted">
+                        No services available yet.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
-          )}
+          {/*  )} */}
         </div>
       </section>
 
