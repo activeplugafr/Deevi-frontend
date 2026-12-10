@@ -126,7 +126,7 @@ export const customersApi = {
   savedArtisans: () => http.get<SavedArtisanRecord[]>("/customers/saved"),
   artisanSavedStatus: (artisanId: string) => http.get<unknown>(`/customers/${artisanId}/saved-status`),
   saveArtisan: (artisanId: string) =>
-    http.post<unknown>(`/customers/saved/${artisanId}`, artisanId),
+    http.post<unknown>(`/customers/saved/${artisanId}`, {}),
   removeSavedArtisan: (artisanId: string) => http.del<void>(`/customers/saved/${artisanId}`),
   publicProfile: (id: string) => http.get<CustomerUserResponse>(`/customers/${id}`),
 

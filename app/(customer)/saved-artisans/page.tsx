@@ -138,7 +138,9 @@ export default function SavedArtisansPage() {
   );
 
   const exploreArtisans = () => router.push("/artisans");
-  const messageArtisan = (artisanId: string) => router.push(`/messages/${artisanId}`);
+  // A conversation only exists after a job relationship, so the profile is the
+  // reliable place to start (or resume) a chat with a saved artisan.
+  const messageArtisan = (artisanId: string) => router.push(`/artisans/${artisanId}`);
 
   return (
     <div>

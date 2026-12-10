@@ -27,6 +27,8 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
   const router = useRouter();
   const toast = useToast();
   const { data: job, loading, error, reload } = useAsync(() => jobsApi.get(id), [id]);
+ 
+
 
   const [dialog, setDialog] = useState<null | "cancel" | "complete" | "publish">(null);
   const [review, setReview] = useState(false);
@@ -38,6 +40,7 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
 
   const engagement = job.engagement ?? null;
   const engagementId = engagement?.id;
+
 
   async function run(fn: () => Promise<unknown>, okMsg: string) {
     setBusy(true);
@@ -228,6 +231,12 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
         <Button variant="ghost" size="sm" className="text-muted" onClick={() => setReport(true)}>
           <IconFlag size={16} /> Report a problem
         </Button>
+
+         <Button size="sm" onClick={() => setDialog("complete")} 
+        //  disabled={!engagementId} 
+         className="ml-auto cursor-pointer">
+              <IconCheck size={16} /> Confirm work complete
+            </Button>
       </div>
       </RailLayout>
 
@@ -249,7 +258,7 @@ export default function CustomerJobDetail({ params }: { params: Promise<{ id: st
         title="Confirm work is complete?"
         message="Only confirm once the artisan has finished and you're satisfied with the work."
         confirmLabel="Yes, it's complete"
-        onConfirm={() => run(() => jobsApi.complete(engagementId!), "Job marked complete. You can now leave a review.")}
+        onConfirm={() => run(() => jobsApi.complete(job.id!), "Job marked complete. You can now leave a review.")}
       />
       <ReviewModal
         open={review}

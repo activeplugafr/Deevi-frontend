@@ -269,6 +269,7 @@ export interface JobSummary {
   neighbourhood: string | null;
   city: string | null;
   applications_count: number;
+  selected_artisan_id?: string | null;
   published_at: string | null;
   created_at: string;
 }
@@ -461,6 +462,15 @@ export interface ArtisanProfile {
 
 // ---- Artisan ---------------------------------------------------------------
 
+/** A review snapshot embedded on the public artisan profile. */
+export interface PublicArtisanReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer_id?: string;
+}
+
 export interface PublicArtisan {
   id?: string;
   artisan_id?: string;
@@ -480,9 +490,23 @@ export interface PublicArtisan {
   base_city?: string | null;
   base_state?: string | null;
   distance_km?: number | null;
+  is_premium?: boolean;
   services?: ArtisanService[];
   service_areas?: ServiceArea[];
+  /** The public profile endpoint returns camelCase `serviceAreas`. */
+  serviceAreas?: ServiceArea[];
   portfolio?: PortfolioItem[];
+  recentReviews?: PublicArtisanReview[];
+  /** The public profile endpoint nests the account under `user` (camelCase). */
+  user?: {
+    id?: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    avatarUrl?: string | null;
+    memberSince?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  } | null;
   /** The backend joins the account row on directory listings. */
   users?: {
     id?: string;
@@ -598,6 +622,7 @@ export interface Conversation {
   job_post_id: string;
   customer_id: string;
   artisan_id: string;
+  artisan_user_id?: string;
   status: string;
   last_message_at: string | null;
   last_message_preview: string | null;
@@ -642,6 +667,12 @@ export interface Review {
   comment: string | null;
   created_at: string;
   reviewer_name?: string | null;
+  /** Joined by GET /reviews/artisans/:id so profiles can show who said it. */
+  reviewer?: {
+    first_name?: string | null;
+    last_name?: string | null;
+    avatar_url?: string | null;
+  } | null;
   [key: string]: unknown;
 }
 
@@ -652,6 +683,7 @@ export interface ReviewEligibility {
 }
 
 export interface ReviewSummary {
+  total?: number;
   average?: number;
   count?: number;
   distribution?: Record<string, number>;
