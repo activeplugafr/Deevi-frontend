@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { IconMapPin, IconCheck } from "@/components/ui/icons";
 import type { ServiceLocationInput } from "@/lib/types";
+import { STATE_OPTIONS, fetchLgas, type Lga } from "@/lib/locations";
 import { X } from "lucide-react";
 
 /**
@@ -17,22 +18,6 @@ import { X } from "lucide-react";
  * map picker; "Use my current location" captures real device GPS coordinates
  * (source DEVICE) and we're honest that the area still needs typing.
  */
-
-
-type Lga = {
-  id: string;
-  name_en: string;
-  slug: string;
-  parent_id: string;
-};
-
-const STATE_OPTIONS = [
-  { name: "Lagos", id: "NG025", slug: "lagos-ng025" },
-  { name: "Ogun", id: "NG028", slug: "ogun-ng028" },
-];
-
-const LOCATION_API = "https://api.openadmindata.org/api/v1";
-
 
 
 export function LocationStep({
@@ -56,42 +41,35 @@ export function LocationStep({
   const [lgaError, setLgaError] = useState("");
 
   useEffect(() => {
-    const selectedState = STATE_OPTIONS.find(
-      (item) => item.name === value.state
-    );
-
-    if (!selectedState) {
-      setLgas([]);
-      setLgaError("");
-      setLgaLoading(false);
-      return;
-    }
-
     const controller = new AbortController();
 
-    async function fetchLgas() {
+    async function loadLgas() {
+      const selectedState = STATE_OPTIONS.find(
+        (item) => item.name === value.state
+      );
+
+      if (!selectedState) {
+        setLgas([]);
+        setLgaError("");
+        setLgaLoading(false);
+        return;
+      }
+
       setLgaLoading(true);
       setLgaError("");
       setLgas([]);
 
       try {
-        const response = await fetch(
-          `${LOCATION_API}/ng/state/${selectedState?.slug}.json`,
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error("Could not load LGAs.");
-        }
-
-        const data = await response.json();
-        setLgas(data.children?.entities ?? []);
+        const result = await fetchLgas(selectedState.name, controller.signal);
+        if (!controller.signal.aborted) setLgas(result);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
           return;
         }
 
-        setLgaError("Unable to load LGAs. Please try again.");
+        if (!controller.signal.aborted) {
+          setLgaError("Unable to load LGAs. Please try again.");
+        }
       } finally {
         if (!controller.signal.aborted) {
           setLgaLoading(false);
@@ -99,7 +77,7 @@ export function LocationStep({
       }
     }
 
-    fetchLgas();
+    loadLgas();
 
     return () => controller.abort();
   }, [value.state]);
@@ -127,8 +105,10 @@ export function LocationStep({
                       savedLocationId: loc.id,
                       source: "SAVED",
                       neighbourhood: loc.neighbourhood ?? undefined,
-                      city: loc.city ?? undefined,
-                      state: "Lagos",
+                      // The job location DTO has no `lga`; the LGA field below
+                      // stores its value in `city`, so prefer the saved LGA.
+                      city: loc.lga ?? loc.city ?? undefined,
+                      state: loc.state ?? "Lagos",
                       addressLine: loc.address_line ?? undefined,
                       locationNotes: loc.notes ?? undefined,
                     })
@@ -142,7 +122,7 @@ export function LocationStep({
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-ink">{loc.label}</span>
                     <span className="block truncate text-xs text-muted">
-                      {[loc.neighbourhood, loc.city].filter(Boolean).join(", ") || "Saved location"}
+                      {[loc.neighbourhood, loc.lga ?? loc.city].filter(Boolean).join(", ") || "Saved location"}
                     </span>
                   </span>
                   {active && <IconCheck size={16} className="ml-auto text-brand-600" />}

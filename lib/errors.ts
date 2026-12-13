@@ -52,6 +52,7 @@ const CODE_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: "Please sign in to continue.",
   FORBIDDEN: "You don't have access to this.",
   NOT_FOUND: "We couldn't find what you were looking for.",
+  INVALID_STATUS_TRANSITION: "This job can't be marked as completed yet. It must first be accepted and moved to in progress.",
   ARTISAN_NOT_APPROVED:
     "Your account is still being verified. You'll be able to see and apply to jobs once you're approved.",
   ARTISAN_ALREADY_SELECTED:

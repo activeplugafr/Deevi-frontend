@@ -13,7 +13,7 @@ import { Stars, ApplicationStatusBadge } from "@/components/ui/bits";
 import { VerifiedTick } from "@/components/ui/primitives";
 import { fullName, naira, humanize, timeAgo } from "@/lib/format";
 import { IconChat, IconCheck, IconClock } from "@/components/ui/icons";
-import type { Application } from "@/lib/types";
+import type { Application, ArtisanProfile } from "@/lib/types";
 
 export function ApplicationCard({
   application,
@@ -29,14 +29,16 @@ export function ApplicationCard({
   const router = useRouter();
   const toast = useToast();
   const a = application;
-  const artisan = a.artisan ?? {};
-  const artisanId = artisan.id ?? artisan.artisan_id ?? a.artisan_id;
+  const artisan: ArtisanProfile | undefined = a.artisan_profiles ;
+  const artisanId = artisan?.id ??  a.artisan_id;
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmSelect, setConfirmSelect] = useState(false);
 
-  const rating = artisan.rating_average ?? 0;
-  const ratingCount = artisan.rating_count ?? 0;
-  const verified = artisan.verification_status === "APPROVED";
+  // console.log(a, 'aaaa')
+
+  const rating = artisan?.rating_average ?? 0;
+  const ratingCount = artisan?.rating_count ?? 0;
+  const verified = a.status === "APPROVED";
   // Selection is only offered while the job is still open for it.
   const selectable = ["PUBLISHED", "RECEIVING_APPLICATIONS"].includes(jobStatus) &&
     ["SUBMITTED", "SHORTLISTED"].includes(a.status);
@@ -78,7 +80,7 @@ export function ApplicationCard({
     <Card className="p-4">
       <div className="flex items-start gap-3">
         <Link href={artisanId ? `/artisans/${artisanId}` : "#"}>
-          <Avatar src={artisan.avatar_url} firstName={artisan.first_name} lastName={artisan.last_name} size={48} />
+          <Avatar src={artisan?.users.avatar_url} firstName={artisan?.users.first_name} lastName={artisan?.users.last_name} size={48} />
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -86,11 +88,11 @@ export function ApplicationCard({
               href={artisanId ? `/artisans/${artisanId}` : "#"}
               className="truncate font-semibold text-ink hover:text-brand-700"
             >
-              {artisan.business_name || fullName(artisan.first_name, artisan.last_name, "Artisan")}
+              {artisan?.business_name || fullName(artisan?.users.first_name, artisan?.users.last_name, "Artisan")}
             </Link>
             {verified && <VerifiedTick />}
           </div>
-          {artisan.headline && <p className="truncate text-xs text-muted">{artisan.headline}</p>}
+          {artisan?.headline && <p className="truncate text-xs text-muted">{artisan?.headline}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             {ratingCount > 0 ? (
               <span className="inline-flex items-center gap-1">
@@ -99,11 +101,11 @@ export function ApplicationCard({
             ) : (
               <span>New to Deevi</span>
             )}
-            {artisan.jobs_completed_count != null && artisan.jobs_completed_count > 0 && (
-              <span>{artisan.jobs_completed_count} jobs completed</span>
+            {artisan?.jobs_completed_count != null && artisan?.jobs_completed_count > 0 && (
+              <span>{artisan?.jobs_completed_count} jobs completed</span>
             )}
-            {artisan.years_of_experience != null && artisan.years_of_experience > 0 && (
-              <span>{artisan.years_of_experience} yr experience</span>
+            {artisan?.years_of_experience != null && artisan?.years_of_experience > 0 && (
+              <span>{artisan?.years_of_experience} yr experience</span>
             )}
           </div>
         </div>
@@ -174,13 +176,13 @@ export function ApplicationCard({
         <p className="text-sm text-ink-soft">
           You&apos;re about to hire{" "}
           <span className="font-semibold text-ink">
-            {artisan.business_name || fullName(artisan.first_name, artisan.last_name, "this artisan")}
+            {artisan?.business_name || fullName(artisan?.users.first_name, artisan?.users.last_name, "this artisan")}
           </span>{" "}
           for {a.proposed_price != null ? naira(a.proposed_price) : "a negotiable price"}. Other
           applicants will be notified the job is taken. You can still message them here.
         </p>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
-          <IconClock size={14} /> Payment is arranged directly between you and the artisan.
+          <IconClock size={14} /> Payment is arranged directly between you and the artisan?.
         </p>
       </Modal>
     </Card>

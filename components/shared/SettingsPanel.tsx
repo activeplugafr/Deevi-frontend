@@ -33,9 +33,9 @@ export function SettingsPanel() {
   const [marketingAlerts, setMarketingAlerts] = useState(false);
 
   useEffect(() => {
-    setPushPermission(getPushPermissionState());
     let mounted = true;
     (async () => {
+      if (mounted) setPushPermission(getPushPermissionState());
       try {
         const prefs = await notificationsApi.preferences();
         if (!mounted) return;
