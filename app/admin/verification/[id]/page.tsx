@@ -12,16 +12,64 @@ import { Modal } from "@/components/ui/Modal";
 import { Field, Textarea } from "@/components/ui/primitives";
 import { Loading, ErrorState } from "@/components/ui/states";
 import { BackLink, VerificationBadge } from "@/components/ui/bits";
-import { pick } from "@/components/admin/AdminList";
-import { fullName, humanize, dateTime } from "@/lib/format";
+import { fullName, humanize, dateTime, budgetLabel, areaLabel, verificationTone } from "@/lib/format";
 import { IconMapPin } from "@/components/ui/icons";
+
+type VerificationPacket = {
+  id: string;
+  status: string;
+  submitted_at: string | null;
+  reviewed_at?: string | null;
+  review_notes?: string | null;
+  rejection_reason?: string | null;
+  snapshot?: {
+    bio?: string | null;
+    note?: string | null;
+    headline?: string | null;
+    yearsOfExperience?: number | null;
+  } | null;
+  artisan?: {
+    bio?: string | null;
+    headline?: string | null;
+    business_name?: string | null;
+    years_of_experience?: number | null;
+    base_city?: string | null;
+    base_state?: string | null;
+    avatar_url?: string | null;
+  } | null;
+  user?: {
+    first_name?: string | null;
+    last_name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  } | null;
+  documents: {
+    id: string;
+    document_type: string;
+    original_filename?: string | null;
+    status?: string | null;
+    review_notes?: string | null;
+  }[];
+  services: {
+    service_id: string;
+    price_min?: number | null;
+    price_max?: number | null;
+    services?: { name: string; slug?: string } | null;
+  }[];
+  serviceAreas: {
+    city?: string | null;
+    state?: string | null;
+    neighbourhood?: string | null;
+    radius_km?: number | null;
+  }[];
+};
 
 export default function VerificationDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const toast = useToast();
   const { data, loading, error, reload } = useAsync(
-    () => adminApi.verificationPacket(id) as Promise<Record<string, unknown>>,
+    () => adminApi.verificationPacket(id) as Promise<VerificationPacket>,
     [id],
   );
   const [reject, setReject] = useState(false);
@@ -30,12 +78,19 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
   if (loading) return <Loading label="Loading application…" />;
   if (error || !data) return <div><BackLink href="/admin/verification" label="Queue" /><div className="mt-4"><ErrorState error={error} onRetry={reload} /></div></div>;
 
-  const artisan = (pick<Record<string, unknown>>(data, "artisan", "profile") ?? data) as Record<string, unknown>;
-  const status = pick<string>(data, "status", "verification_status") ?? pick<string>(artisan, "verification_status") ?? "PENDING";
-  const documents = (pick<Record<string, unknown>[]>(data, "documents", "verification_documents") ?? []) as Record<string, unknown>[];
-  const services = (pick<Record<string, unknown>[]>(artisan, "services") ?? []) as Record<string, unknown>[];
-  const areas = (pick<Record<string, unknown>[]>(artisan, "service_areas", "areas") ?? []) as Record<string, unknown>[];
-  const appId = pick<string>(data, "id", "application_id") ?? id;
+  const { artisan, user, snapshot } = data;
+  const documents = data.documents ?? [];
+  const services = data.services ?? [];
+  const areas = data.serviceAreas ?? [];
+  const status = data.status ?? "PENDING";
+  const appId = data.id ?? id;
+  const firstName = user?.first_name ?? undefined;
+  const lastName = user?.last_name ?? undefined;
+  const name = artisan?.business_name || fullName(firstName, lastName, "Artisan");
+  const location = [artisan?.base_city, artisan?.base_state].filter(Boolean).join(", ");
+  const years = artisan?.years_of_experience ?? snapshot?.yearsOfExperience;
+  const bio = artisan?.bio ?? snapshot?.bio;
+  const headline = artisan?.headline ?? snapshot?.headline;
 
   async function review(decision: "APPROVED" | "REJECTED" | "UNDER_REVIEW", rejectionReason?: string) {
     setBusy(decision);
@@ -63,29 +118,28 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
     }
   }
 
-  const name = pick<string>(artisan, "business_name") || fullName(pick<string>(artisan, "first_name"), pick<string>(artisan, "last_name"), "Artisan");
-
   return (
     <div>
       <BackLink href="/admin/verification" label="Verification queue" />
 
       <Card className="mt-3 p-5">
         <div className="flex items-start gap-4">
-          <Avatar src={pick<string>(artisan, "avatar_url")} firstName={pick<string>(artisan, "first_name")} lastName={pick<string>(artisan, "last_name")} size={60} />
+          <Avatar src={artisan?.avatar_url} firstName={firstName} lastName={lastName} size={60} />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-ink">{name}</h1>
-            {pick<string>(artisan, "headline") && <p className="text-sm text-ink-soft">{pick<string>(artisan, "headline")}</p>}
+            {headline && <p className="text-sm text-ink-soft">{headline}</p>}
             <p className="mt-1 text-xs text-muted">
-              {pick<string>(artisan, "base_city", "city") ?? "—"} · submitted {dateTime(pick<string>(data, "submitted_at", "created_at"))}
+              {location || "—"} · submitted {dateTime(data.submitted_at)}
             </p>
           </div>
           <VerificationBadge status={status} />
         </div>
-        {pick<string>(artisan, "bio") && <p className="mt-3 whitespace-pre-wrap text-sm text-ink-soft">{pick<string>(artisan, "bio")}</p>}
+        {bio && <p className="mt-3 whitespace-pre-wrap text-sm text-ink-soft">{bio}</p>}
+        {snapshot?.note && <p className="mt-2 text-xs text-muted">Note: {snapshot.note}</p>}
         <div className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3 text-center">
-          <Stat label="Experience" value={pick<number>(artisan, "years_of_experience") != null ? `${pick<number>(artisan, "years_of_experience")} yr` : "—"} />
-          <Stat label="Email" value={pick<string>(artisan, "email") ?? pick<string>(data, "email") ?? "—"} />
-          <Stat label="Phone" value={pick<string>(artisan, "phone") ?? pick<string>(data, "phone") ?? "—"} />
+          <Stat label="Experience" value={years != null ? `${years} ${years === 1 ? "yr" : "yrs"}` : "—"} />
+          <Stat label="Email" value={user?.email ?? "—"} />
+          <Stat label="Phone" value={user?.phone ?? "—"} />
         </div>
       </Card>
 
@@ -94,15 +148,16 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
         <h2 className="text-sm font-semibold text-ink">Submitted documents</h2>
         {documents.length > 0 ? (
           <ul className="mt-3 space-y-2">
-            {documents.map((d, i) => {
-              const docId = pick<string>(d, "id");
+            {documents.map((d) => {
+              const docTone = verificationTone(d.status ?? "PENDING");
               return (
-                <li key={docId ?? i} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5">
+                <li key={d.id} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5">
                   <span className="flex-1 text-sm text-ink">
-                    {humanize(pick<string>(d, "document_type") ?? "Document")}
-                    {pick<string>(d, "original_filename") && <span className="text-muted"> · {pick<string>(d, "original_filename")}</span>}
+                    {humanize(d.document_type ?? "Document")}
+                    {d.original_filename && <span className="text-muted"> · {d.original_filename}</span>}
                   </span>
-                  <Button variant="secondary" size="sm" onClick={() => docId && openDoc(docId)} disabled={!docId}>
+                  <Badge className={docTone.className}>{docTone.label}</Badge>
+                  <Button variant="secondary" size="sm" onClick={() => openDoc(d.id)}>
                     Open
                   </Button>
                 </li>
@@ -122,8 +177,12 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
             <>
               <h2 className="text-sm font-semibold text-ink">Services</h2>
               <div className="mt-2 flex flex-wrap gap-2">
-                {services.map((s, i) => (
-                  <Badge key={i} className="border border-line bg-canvas text-ink-soft">{pick<string>(s, "service_name", "name") ?? "Service"}</Badge>
+                {services.map((s) => (
+                  <Badge key={s.service_id} className="border border-line bg-canvas text-ink-soft">
+                    {s.services?.name ?? "Service"}
+                    {(s.price_min != null || s.price_max != null) &&
+                      ` · ${budgetLabel(s.price_min, s.price_max)}`}
+                  </Badge>
                 ))}
               </div>
             </>
@@ -135,11 +194,26 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
                 {areas.map((a, i) => (
                   <span key={i} className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1">
                     <IconMapPin size={13} className="text-muted" />
-                    {[pick<string>(a, "neighbourhood"), pick<string>(a, "city")].filter(Boolean).join(", ") || pick<string>(a, "city")}
+                    {areaLabel(a.neighbourhood, a.city, a.state)}
+                    {a.radius_km != null && <span className="text-muted">· {a.radius_km} km</span>}
                   </span>
                 ))}
               </div>
             </>
+          )}
+        </Card>
+      )}
+
+      {/* Review outcome */}
+      {(data.review_notes || data.rejection_reason || data.reviewed_at) && (
+        <Card className="mt-4 p-5">
+          <h2 className="text-sm font-semibold text-ink">Review outcome</h2>
+          {data.rejection_reason && (
+            <p className="mt-2 text-sm text-danger-600">{data.rejection_reason}</p>
+          )}
+          {data.review_notes && <p className="mt-2 text-sm text-ink-soft">{data.review_notes}</p>}
+          {data.reviewed_at && (
+            <p className="mt-2 text-xs text-muted">Reviewed {dateTime(data.reviewed_at)}</p>
           )}
         </Card>
       )}
