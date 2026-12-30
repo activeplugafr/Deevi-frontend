@@ -17,13 +17,34 @@ const TABS = [
   { value: "REJECTED", label: "Rejected" },
 ];
 
+type VerificationItem = {
+  id: string;
+  status: string;
+  submitted_at: string | null;
+  created_at: string;
+  artisan_profiles?: {
+    business_name: string | null;
+    base_city: string | null;
+    users?: {
+      first_name: string | null;
+      last_name: string | null;
+    } | null;
+  } | null;
+};
+
 export default function VerificationQueue() {
   const [tab, setTab] = useState("PENDING");
-  const state = usePaginated((p) => adminApi.verificationQueue({ page: p, limit: 15, status: tab }), [tab]);
+  const state = usePaginated(
+    (p) => adminApi.verificationQueue({ page: p, limit: 15, status: tab }),
+    [tab],
+  );
 
   return (
     <div>
-      <PageHeader title="Artisan verification" subtitle="Review and approve artisans joining the marketplace." />
+      <PageHeader
+        title="Artisan verification"
+        subtitle="Review and approve artisans joining the marketplace."
+      />
       <AdminList
         state={state}
         page={state.page}
@@ -34,27 +55,31 @@ export default function VerificationQueue() {
         emptyTitle="Nothing in this queue"
         emptyMessage="Applications with this status will appear here."
         renderRow={(item) => {
-          const r = item as Record<string, unknown>;
-          const id = pick<string>(r, "id", "application_id");
-          const status = pick<string>(r, "status", "verification_status") ?? tab;
+          const r = item as VerificationItem;
+          const profile = r.artisan_profiles;
+          const user = profile?.users;
+          const firstName = user?.first_name ?? undefined;
+          const lastName = user?.last_name ?? undefined;
+
           return (
-            <Link key={id} href={`/admin/verification/${id}`}>
+            <Link
+              key={r.id}
+              href={`/admin/verification/${r.id}`}
+              className="block"
+            >
               <Card className="flex items-center gap-3 p-3.5 transition hover:border-brand-200">
-                <Avatar
-                  src={pick<string>(r, "avatar_url")}
-                  firstName={pick<string>(r, "first_name")}
-                  lastName={pick<string>(r, "last_name")}
-                  size={44}
-                />
+                <Avatar firstName={firstName} lastName={lastName} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-ink">
-                    {pick<string>(r, "business_name") || fullName(pick<string>(r, "first_name"), pick<string>(r, "last_name"), "Artisan")}
+                    {profile?.business_name ||
+                      fullName(firstName, lastName, "Artisan")}
                   </p>
                   <p className="truncate text-xs text-muted">
-                    {pick<string>(r, "base_city", "city") ?? "—"} · submitted {timeAgo(pick<string>(r, "submitted_at", "created_at"))}
+                    {profile?.base_city ?? "—"} · submitted{" "}
+                    {timeAgo(r.submitted_at ?? r.created_at)}
                   </p>
                 </div>
-                <VerificationBadge status={status} />
+                <VerificationBadge status={r.status} />
                 <IconChevronRight size={18} className="text-muted" />
               </Card>
             </Link>
