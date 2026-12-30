@@ -131,6 +131,7 @@ export interface AuthUser {
   lastName: string | null;
   phone: string | null;
   avatarUrl: string | null;
+  avatar_url: string | null;
   status: string;
   roles: string[];
   adminRole: AdminRole | null;
@@ -436,7 +437,7 @@ export interface Application {
   created_at: string;
   // Artisan snapshot the backend joins in for the customer's review screen.
   artisan?: PublicArtisan | null;
-  artisan_profiles?: ArtisanProfile ;
+  artisan_profiles?: ArtisanProfile;
   job?: JobSummary | null;
   [key: string]: unknown;
 }
@@ -533,11 +534,11 @@ export interface SavedArtisanRecord {
   id: string;
   created_at: string;
   artisan:
-    | (PublicArtisan & {
-        /** The saved-artisan query aliases the joined account as `user`. */
-        user?: SavedArtisanAccount | null;
-      })
-    | null;
+  | (PublicArtisan & {
+    /** The saved-artisan query aliases the joined account as `user`. */
+    user?: SavedArtisanAccount | null;
+  })
+  | null;
 }
 
 
@@ -577,6 +578,7 @@ export interface ServiceArea {
   neighbourhood?: string | null;
   city: string;
   state?: string | null;
+  lga?: string
   radius_km?: number | null;
 }
 

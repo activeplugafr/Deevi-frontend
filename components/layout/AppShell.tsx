@@ -57,6 +57,8 @@ export function AppShell({
 
   const isDashboard = pathname === "/home";
 
+  console.log(user, 'userr')
+
   return (
     <div className="flex min-h-screen bg-canvas">
       {/* Desktop sidebar */}
@@ -118,7 +120,7 @@ export function AppShell({
               href={profileHref}
               className="flex items-center gap-3 rounded-card border border-line bg-canvas px-3 py-2.5 transition hover:border-brand-200"
             >
-              <Avatar src={user.avatarUrl} firstName={user.firstName} lastName={user.lastName} size={36} />
+              <Avatar src={user.avatarUrl ?? user.avatar_url} firstName={user.firstName} lastName={user.lastName} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink">
                   {fullName(user.firstName, user.lastName)}

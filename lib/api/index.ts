@@ -114,7 +114,7 @@ type CustomerArtisanListParams = {
 
 export const customersApi = {
   me: () => http.get<CustomerProfile>("/customers/me"),
-  update: (input: { defaultLocationId?: string; preferredContact?: "IN_APP" | "PHONE" | "EMAIL" }) =>
+  update: (input: { defaultLocationId?: string; preferredContact?: "IN_APP" | "PHONE" | "EMAIL"; avatarUrl?: string }) =>
     http.patch<CustomerProfile>("/customers/me", input),
   locations: () => http.get<Location[]>("/customers/me/locations"),
   createLocation: (input: CreateLocationInput) =>

@@ -30,9 +30,9 @@ export default function ArtisanJobDetail({ params }: { params: Promise<{ id: str
 
   // The backend tells us if we've already applied; be tolerant of field names.
   const alreadyApplied = Boolean(
-    (job as Record<string, unknown>).has_applied ??
-      (job as Record<string, unknown>).my_application ??
-      (job as Record<string, unknown>).applied,
+    (job as Record<string, unknown>).hasApplied ??
+    (job as Record<string, unknown>).my_application ??
+    (job as Record<string, unknown>).applied,
   );
   const isOpen = ["PUBLISHED", "RECEIVING_APPLICATIONS"].includes(job.status);
 
