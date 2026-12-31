@@ -25,11 +25,17 @@ function priorityTone(p: string) {
 
 export default function AdminReports() {
   const [tab, setTab] = useState("OPEN");
-  const state = usePaginated((p) => adminApi.reports({ page: p, limit: 15, status: tab }), [tab]);
+  const state = usePaginated(
+    (p) => adminApi.reports({ page: p, limit: 15 }),
+    [tab],
+  );
 
   return (
     <div>
-      <PageHeader title="Reports" subtitle="Issues raised by customers and artisans." />
+      <PageHeader
+        title="Reports"
+        subtitle="Issues raised by customers and artisans."
+      />
       <AdminList
         state={state}
         page={state.page}
@@ -43,15 +49,23 @@ export default function AdminReports() {
           const r = item as Record<string, unknown>;
           const priority = pick<string>(r, "priority") ?? "NORMAL";
           return (
-            <Link key={pick<string>(r, "id")} href={`/admin/reports/${pick<string>(r, "id")}`}>
+            <Link
+              key={pick<string>(r, "id")}
+              href={`/admin/reports/${pick<string>(r, "id")}`}
+            >
               <Card className="flex items-center gap-3 p-3.5 transition hover:border-brand-200">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-ink">{humanize(pick<string>(r, "category") ?? "Report")}</p>
+                  <p className="truncate font-semibold text-ink">
+                    {humanize(pick<string>(r, "category") ?? "Report")}
+                  </p>
                   <p className="truncate text-xs text-muted">
-                    {pick<string>(r, "reference")} · {timeAgo(pick<string>(r, "created_at"))}
+                    {pick<string>(r, "reference")} ·{" "}
+                    {timeAgo(pick<string>(r, "created_at"))}
                   </p>
                 </div>
-                <Badge className={priorityTone(priority)}>{humanize(priority)}</Badge>
+                <Badge className={priorityTone(priority)}>
+                  {humanize(priority)}
+                </Badge>
                 <IconChevronRight size={18} className="text-muted" />
               </Card>
             </Link>
