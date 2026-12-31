@@ -101,7 +101,6 @@ function NewJobWizard() {
       budgetMin: budgetMin ? Number(budgetMin) : undefined,
       budgetMax: budgetMax ? Number(budgetMax) : undefined,
       transport_fare: transportFare ? Number(transportFare) : undefined,
-      // shareWithSavedArtisans,
       preferredStartAt: preferredStartAt ? new Date(preferredStartAt).toISOString() : undefined,
       preferredTimeNotes: preferredTimeNotes.trim() || undefined,
       additionalNotes: additionalNotes.trim() || undefined,
@@ -122,7 +121,13 @@ function NewJobWizard() {
     setSubmitting(publish ? "publish" : "draft");
     try {
       const job = await jobsApi.create(buildPayload(publish));
-      toast.success(publish ? "Your job is live — artisans can now apply." : "Draft saved.");
+      toast.success(
+        publish
+          ? shareWithSavedArtisans
+            ? "Your job is live. Use the Share button on the job page to send it to your saved artisans."
+            : "Your job is live — artisans can now apply."
+          : "Draft saved.",
+      );
       router.replace(`/jobs/${job.id}`);
     } catch (err) {
       setError(messageFor(err));
@@ -260,6 +265,11 @@ function NewJobWizard() {
               </Field>
               <Field label="Preferred start" htmlFor="start">
                 <Input id="start" type="datetime-local" value={preferredStartAt} onChange={(e) => setPreferredStartAt(e.target.value)} />
+                {preferredStartAt && (
+                  <p className="mt-1 text-xs font-medium text-brand-700">
+                    {readableDateTime(preferredStartAt)}
+                  </p>
+                )}
               </Field>
               <Field label="Timing notes" htmlFor="tnotes">
                 <Input id="tnotes" value={preferredTimeNotes} onChange={(e) => setPreferredTimeNotes(e.target.value)} placeholder="e.g. Weekday mornings work best" />
@@ -295,12 +305,12 @@ function NewJobWizard() {
                       className="rounded-control border border-line text-brand-600 focus:ring-brand-600"
                     />
                     <span className="text-sm font-medium text-ink">
-                      Share with my saved artisans first
+                      Share with my saved artisans
                     </span>
                   </label>
                   <p className="ml-auto text-xs text-muted">
                     {shareWithSavedArtisans
-                      ? "Only your saved artisans can see and apply to this job at first."
+                      ? "We'll show a share button right after you post, so you can send it to them."
                       : "Publish publicly so all relevant artisans can apply."}
                   </p>
                 </div>

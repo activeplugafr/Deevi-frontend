@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { artisansApi, catalogueApi, storageApi } from "@/lib/api";
 import { useAsync } from "@/lib/hooks";
 import { messageFor } from "@/lib/errors";
+import { useAuth } from "@/lib/auth/context";
 import { useToast } from "@/components/ui/Toast";
-import { Card, Avatar, VerifiedTick, Badge, Field, Input, Textarea } from "@/components/ui/primitives";
+import { Card, Avatar, VerifiedTick, Badge, Field, Input, Textarea, Select } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Loading, ErrorState } from "@/components/ui/states";
@@ -17,9 +18,11 @@ import { IconCheck, IconMapPin } from "@/components/ui/icons";
 import Image from "next/image";
 import { Spinner } from "@/components/ui/Spinner";
 import type { PublicArtisan, AvailabilityStatus, StorageBucket } from "@/lib/types";
+import { fetchLgas, Lga, STATE_OPTIONS } from "@/lib/locations";
 
 export default function ArtisanProfilePage() {
   const toast = useToast();
+  const { refreshUser } = useAuth();
   const { data: me, loading, error, reload, setData } = useAsync(() => artisansApi.me(), []);
   const [editInfo, setEditInfo] = useState(false);
   const [editServices, setEditServices] = useState(false);
@@ -142,12 +145,12 @@ export default function ArtisanProfilePage() {
           <h2 className="text-sm font-semibold text-ink">Service areas</h2>
           <Button variant="ghost" size="sm" onClick={() => setEditAreas(true)}>Edit</Button>
         </div>
-        {me.service_areas && me.service_areas.length > 0 ? (
+        {me.serviceAreas && me.serviceAreas.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-2 text-sm text-ink-soft">
-            {me.service_areas.map((area, i) => (
+            {me.serviceAreas.map((area, i) => (
               <span key={i} className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1">
-                <IconMapPin size={13} className="text-muted" />
-                {[area.neighbourhood, area.city].filter(Boolean).join(", ") || area.city}
+                <IconMapPin size={13} className="text-black" />
+                {area.lga}, {area.state}
               </span>
             ))}
           </div>
@@ -157,7 +160,15 @@ export default function ArtisanProfilePage() {
       </Card>
 
       {editInfo && (
-        <EditInfoModal artisan={me} onClose={() => setEditInfo(false)} onSaved={() => { setEditInfo(false); reload(); }} />
+        <EditInfoModal
+          artisan={me}
+          onClose={() => setEditInfo(false)}
+          onSaved={() => {
+            setEditInfo(false);
+            reload();
+            void refreshUser();
+          }}
+        />
       )}
       {editServices && (
         <ServicesModal current={(me.services ?? []).map((s) => s.service_id)} onClose={() => setEditServices(false)} onSaved={() => { setEditServices(false); reload(); }} />
@@ -332,15 +343,120 @@ function ServicesModal({ current, onClose, onSaved }: { current: string[]; onClo
   );
 }
 
-function AreasModal({ current, onClose, onSaved }: { current: { city: string; neighbourhood?: string | null }[]; onClose: () => void; onSaved: () => void }) {
+
+
+function AreasModal({
+  current,
+  onClose,
+  onSaved,
+}: {
+  current: { state?: string | null; lga?: string; city?: string; neighbourhood?: string | null }[];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const toast = useToast();
-  const [areas, setAreas] = useState(current.length ? current.map((a) => ({ city: a.city, neighbourhood: a.neighbourhood ?? "" })) : [{ city: "", neighbourhood: "" }]);
+
+  const [areas, setAreas] = useState(
+    current.length
+      ? current.map((a) => ({
+        state: a.state ?? "",
+        lga: a.lga ?? "",
+      }))
+      : [{ state: "", lga: "" }]
+  );
+
+  const [lgaOptions, setLgaOptions] = useState<Record<number, Lga[]>>({});
+  const [loadingLgas, setLoadingLgas] = useState<Record<number, boolean>>({});
+  const [lgaErrors, setLgaErrors] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    const controllers: Record<number, AbortController> = {};
+
+    async function loadLgas(index: number, state: string) {
+      if (!state || state === "Ogun") {
+        setLgaOptions((prev) => ({
+          ...prev,
+          [index]: [],
+        }));
+        return;
+      }
+
+      const controller = new AbortController();
+      controllers[index] = controller;
+
+      setLoadingLgas((prev) => ({ ...prev, [index]: true }));
+      setLgaErrors((prev) => ({ ...prev, [index]: "" }));
+
+      try {
+        const result = await fetchLgas(state, controller.signal);
+
+        if (!controller.signal.aborted) {
+          setLgaOptions((prev) => ({
+            ...prev,
+            [index]: result,
+          }));
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+
+        if (!controller.signal.aborted) {
+          setLgaErrors((prev) => ({
+            ...prev,
+            [index]: "Unable to load LGAs. Please try again.",
+          }));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingLgas((prev) => ({ ...prev, [index]: false }));
+        }
+      }
+    }
+
+    areas.forEach((area, index) => {
+      if (area.state) {
+        loadLgas(index, area.state);
+      }
+    });
+
+    return () => {
+      Object.values(controllers).forEach((controller) =>
+        controller.abort()
+      );
+    };
+  }, [areas.map((a) => a.state).join("|")]);
+
+  function updateArea(
+    index: number,
+    updates: Partial<{ state: string; lga: string }>
+  ) {
+    setAreas((prev) =>
+      prev.map((area, i) =>
+        i === index ? { ...area, ...updates } : area
+      )
+    );
+  }
+
   async function save() {
+    const validAreas = areas.filter(
+      (a) => a.state.trim() && a.lga.trim()
+    );
+
+    if (!validAreas.length) {
+      toast.error("Add at least one service area with a state and LGA.");
+      return;
+    }
+
     setBusy(true);
+
     try {
-      await artisansApi.setServiceAreas(areas.filter((a) => a.city.trim()).map((a) => ({ city: a.city.trim(), neighbourhood: a.neighbourhood.trim() || undefined })));
+      await artisansApi.setServiceAreas(
+        validAreas.map((a) => ({
+          state: a.state,
+          lga: a.lga,
+        }))
+      );
+
       toast.success("Service areas updated.");
       onSaved();
     } catch (err) {
@@ -351,18 +467,153 @@ function AreasModal({ current, onClose, onSaved }: { current: { city: string; ne
   }
 
   return (
-    <Modal open onClose={onClose} title="Edit service areas"
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
-      <div className="space-y-3">
-        {areas.map((a, i) => (
-          <div key={i} className="flex items-end gap-2">
-            <Field label={i === 0 ? "City" : ""}><Input value={a.city} onChange={(e) => setAreas((arr) => arr.map((x, j) => (j === i ? { ...x, city: e.target.value } : x)))} placeholder="Lagos Island" /></Field>
-            <Field label={i === 0 ? "Neighbourhood" : ""}><Input value={a.neighbourhood} onChange={(e) => setAreas((arr) => arr.map((x, j) => (j === i ? { ...x, neighbourhood: e.target.value } : x)))} placeholder="Obalende" /></Field>
-            {areas.length > 1 && <Button variant="ghost" size="sm" className="mb-1 text-muted" onClick={() => setAreas((arr) => arr.filter((_, j) => j !== i))}>✕</Button>}
+    <Modal
+      open
+      onClose={onClose}
+      title="Edit service areas"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={save} loading={busy}>
+            Save
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {areas.map((area, i) => (
+          <div
+            key={i}
+            className="rounded-xl border border-line p-3 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-ink">
+                Service area {i + 1}
+              </p>
+
+              {areas.length > 1 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted"
+                  onClick={() =>
+                    setAreas((prev) =>
+                      prev.filter((_, j) => j !== i)
+                    )
+                  }
+                >
+                  ✕
+                </Button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="State" required>
+                <Select
+                  value={area.state}
+                  onChange={(e) =>
+                    updateArea(i, {
+                      state: e.target.value,
+                      lga: e.target.value === "Ogun"
+                        ? "Ado-Odo/Ota"
+                        : "",
+                    })
+                  }
+                >
+                  <option value="">Select State</option>
+                  {STATE_OPTIONS.map((state) => (
+                    <option key={state.id} value={state.name}>
+                      {state.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field
+                label="Local Government Area"
+                required
+                error={lgaErrors[i] || undefined}
+              >
+                <Select
+                  value={area.lga}
+                  disabled={!area.state || loadingLgas[i]}
+                  onChange={(e) =>
+                    updateArea(i, { lga: e.target.value })
+                  }
+                >
+                  <option value="">
+                    {!area.state
+                      ? "Select a state first"
+                      : loadingLgas[i]
+                        ? "Loading LGAs..."
+                        : "Select LGA"}
+                  </option>
+
+                  {area.state === "Ogun" ? (
+                    <option value="Ado-Odo/Ota">
+                      Ado-Odo/Ota
+                    </option>
+                  ) : (
+                    (lgaOptions[i] ?? []).map((lga) => (
+                      <option key={lga.id} value={lga.name_en}>
+                        {lga.name_en}
+                      </option>
+                    ))
+                  )}
+                </Select>
+              </Field>
+            </div>
           </div>
         ))}
-        <Button variant="subtle" size="sm" onClick={() => setAreas((arr) => [...arr, { city: "", neighbourhood: "" }])}>Add area</Button>
+
+        <Button
+          variant="subtle"
+          size="sm"
+          onClick={() =>
+            setAreas((prev) => [...prev, { state: "", lga: "" }])
+          }
+        >
+          + Add service area
+        </Button>
       </div>
     </Modal>
   );
 }
+
+
+// function AreasModal({ current, onClose, onSaved }: { current: { city: string; neighbourhood?: string | null }[]; onClose: () => void; onSaved: () => void }) {
+//   const toast = useToast();
+//   const [areas, setAreas] = useState(current.length ? current.map((a) => ({ city: a.city, neighbourhood: a.neighbourhood ?? "" })) : [{ city: "", neighbourhood: "" }]);
+//   const [busy, setBusy] = useState(false);
+
+//   async function save() {
+//     setBusy(true);
+//     try {
+//       await artisansApi.setServiceAreas(areas.filter((a) => a.city.trim()).map((a) => ({ city: a.city.trim(), neighbourhood: a.neighbourhood.trim() || undefined })));
+//       toast.success("Service areas updated.");
+//       onSaved();
+//     } catch (err) {
+//       toast.error(messageFor(err));
+//     } finally {
+//       setBusy(false);
+//     }
+//   }
+
+//   return (
+//     <Modal open onClose={onClose} title="Edit service areas"
+//       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
+//       <div className="space-y-3">
+//         {areas.map((a, i) => (
+//           <div key={i} className="flex items-end gap-2">
+//             <Field label={i === 0 ? "City" : ""}><Input value={a.city} onChange={(e) => setAreas((arr) => arr.map((x, j) => (j === i ? { ...x, city: e.target.value } : x)))} placeholder="Lagos Island" /></Field>
+//             <Field label={i === 0 ? "Neighbourhood" : ""}><Input value={a.neighbourhood} onChange={(e) => setAreas((arr) => arr.map((x, j) => (j === i ? { ...x, neighbourhood: e.target.value } : x)))} placeholder="Obalende" /></Field>
+//             {areas.length > 1 && <Button variant="ghost" size="sm" className="mb-1 text-muted" onClick={() => setAreas((arr) => arr.filter((_, j) => j !== i))}>✕</Button>}
+//           </div>
+//         ))}
+//         <Button variant="subtle" size="sm" onClick={() => setAreas((arr) => [...arr, { city: "", neighbourhood: "" }])}>Add area</Button>
+//       </div>
+//     </Modal>
+//   );
+// }

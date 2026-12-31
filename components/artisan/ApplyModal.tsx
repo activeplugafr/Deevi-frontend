@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea, Select } from "@/components/ui/primitives";
 import Image from "next/image";
 import type { PriceType, DurationUnit, StorageBucket } from "@/lib/types";
+import { Checkbox } from "../ui/checkbox";
 
 export function ApplyModal({
   open,
@@ -33,6 +34,7 @@ export function ApplyModal({
   const [experienceImages, setExperienceImages] = useState<{ path: string; publicUrl: string | null }[]>([]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [includeTransportFare, setIncludeTransportFare] = useState(false);
 
   async function uploadExperienceImages(files: FileList) {
     if (!files.length) return;
@@ -130,18 +132,41 @@ export function ApplyModal({
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Transport fare to site (₦)" hint="Optional amount to cover your travel.">
-            <Input type="number" inputMode="numeric" min={0} value={transportFare} onChange={(e) => setTransportFare(e.target.value)} placeholder="2000" />
-          </Field>
-          <Field label="Fare charged to" hint="Who covers transport?">
-            <Select value={transportFarePaidBy} onChange={(e) => setTransportFarePaidBy(e.target.value as "CUSTOMER" | "ARTISAN" | "INCLUDED")}>
-              <option value="CUSTOMER">Customer pays</option>
-              <option value="ARTISAN">I cover it</option>
-              <option value="INCLUDED">Included in my price</option>
-            </Select>
-          </Field>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="transport-fare"
+            checked={includeTransportFare}
+            onCheckedChange={(checked) => {
+              setIncludeTransportFare(checked === true);
+
+              if (!checked) {
+                setTransportFare("");
+                setTransportFarePaidBy("CUSTOMER");
+              }
+            }}
+          />
+          <label
+            htmlFor="transport-fare"
+            className="text-sm font-medium text-ink cursor-pointer"
+          >
+            Include transport fare
+          </label>
         </div>
+
+        {includeTransportFare && (
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Transport fare to site (₦)" hint="Optional amount to cover your travel.">
+              <Input type="number" inputMode="numeric" min={0} value={transportFare} onChange={(e) => setTransportFare(e.target.value)} placeholder="2000" />
+            </Field>
+            <Field label="Fare charged to" hint="Who covers transport?">
+              <Select value={transportFarePaidBy} onChange={(e) => setTransportFarePaidBy(e.target.value as "CUSTOMER" | "ARTISAN" | "INCLUDED")}>
+                <option value="CUSTOMER">Customer pays</option>
+                <option value="ARTISAN">I cover it</option>
+                <option value="INCLUDED">Included in my price</option>
+              </Select>
+            </Field>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Estimated duration">

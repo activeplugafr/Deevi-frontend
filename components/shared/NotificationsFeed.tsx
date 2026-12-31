@@ -28,15 +28,78 @@ function tileFor(n: Notification): { icon: typeof IconBell; className: string } 
   return { icon: IconBell, className: "bg-brand-50 text-brand-600" };
 }
 
-/** Maps a notification's entity to an in-app route for the given role base. */
+function asString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+/** Maps a notification to an in-app route for the given role base. */
 function linkFor(n: Notification, base: string): string | null {
-  const type = (n.entity_type ?? "").toUpperCase();
-  const id = n.entity_id;
-  if (!id) return null;
-  if (type.includes("JOB")) return base === "/artisan" ? `/artisan/jobs/${id}` : `/jobs/${id}`;
-  if (type.includes("APPLICATION")) return base === "/artisan" ? `/artisan/applications` : null;
-  if (type.includes("CONVERSATION") || type.includes("MESSAGE"))
-    return `${base === "/home" ? "" : base}/messages/${id}`;
+  const entityType = (n.entity_type ?? "").toUpperCase();
+  const type = (n.type ?? "").toUpperCase();
+  const data = (n.data ?? {}) as Record<string, unknown>;
+
+  const entityId = asString(n.entity_id);
+  const jobPostId = asString(data.jobPostId) ?? asString(data.job_post_id);
+  const conversationId =
+    asString(data.conversationId) ?? asString(data.conversation_id);
+  const reportId = asString(data.reportId) ?? asString(data.report_id);
+
+  const isArtisan = base === "/artisan";
+  const isAdmin = base === "/admin";
+  const messagesBase = base === "/home" ? "" : base;
+
+  if (
+    entityType.includes("CONVERSATION") ||
+    entityType.includes("MESSAGE") ||
+    type.includes("MESSAGE")
+  ) {
+    const id = conversationId ?? entityId;
+    return id ? `${messagesBase}/messages/${id}` : null;
+  }
+
+  if (entityType.includes("JOB_APPLICATION") || type.includes("APPLICATION")) {
+    const jobId = jobPostId ?? (entityType.includes("JOB_POST") ? entityId : null);
+    if (isArtisan) return jobId ? `/artisan/jobs/${jobId}` : "/artisan/applications";
+    if (isAdmin) return jobId ? `/admin/jobs/${jobId}` : null;
+    return jobId ? `/jobs/${jobId}` : null;
+  }
+
+  if (
+    entityType.includes("JOB_POST") ||
+    entityType === "JOB" ||
+    type.startsWith("JOB_") ||
+    type.includes("ENGAGEMENT")
+  ) {
+    const id = jobPostId ?? entityId;
+    if (!id) return null;
+    if (isArtisan) return `/artisan/jobs/${id}`;
+    if (isAdmin) return `/admin/jobs/${id}`;
+    return `/jobs/${id}`;
+  }
+
+  if (entityType.includes("REPORT") || entityType.includes("DISPUTE")) {
+    const id = reportId ?? entityId;
+    if (!id) return null;
+    if (isAdmin) return `/admin/reports/${id}`;
+    return null;
+  }
+
+  if (entityType.includes("REVIEW") || type.includes("REVIEW")) {
+    if (jobPostId) {
+      if (isArtisan) return `/artisan/jobs/${jobPostId}`;
+      if (isAdmin) return `/admin/jobs/${jobPostId}`;
+      return `/jobs/${jobPostId}`;
+    }
+    return isArtisan ? "/artisan/profile" : null;
+  }
+
+  if (conversationId) return `${messagesBase}/messages/${conversationId}`;
+  if (jobPostId) {
+    if (isArtisan) return `/artisan/jobs/${jobPostId}`;
+    if (isAdmin) return `/admin/jobs/${jobPostId}`;
+    return `/jobs/${jobPostId}`;
+  }
+
   return null;
 }
 

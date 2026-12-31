@@ -45,7 +45,9 @@ export type ApplicationStatus =
   | "ACCEPTED"
   | "REJECTED"
   | "WITHDRAWN"
-  | "EXPIRED";
+  | "EXPIRED"
+  | "APPROVED"
+  ;
 
 export type PriceType = "FIXED" | "HOURLY" | "DAILY" | "NEGOTIABLE";
 export type DurationUnit = "MINUTE" | "HOUR" | "DAY" | "WEEK";
@@ -110,6 +112,7 @@ export interface PaginationMeta {
   total: number;
   totalPages: number;
   hasNextPage: boolean;
+  hasMore?: boolean;
   hasPreviousPage: boolean;
 }
 
@@ -128,6 +131,7 @@ export interface AuthUser {
   lastName: string | null;
   phone: string | null;
   avatarUrl: string | null;
+  avatar_url: string | null;
   status: string;
   roles: string[];
   adminRole: AdminRole | null;
@@ -230,7 +234,26 @@ export interface Location {
   notes: string | null;
   is_default: boolean;
   created_at: string;
+  lga: string | null;
 }
+
+/** Saved-location create/update body (camelCase, matching the backend DTO). */
+export interface CreateLocationInput {
+  label: string;
+  addressLine?: string;
+  neighbourhood?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
+  notes?: string;
+  source?: Exclude<LocationSource, "SAVED">;
+  isDefault?: boolean;
+  lga?: string;
+}
+
+export type UpdateLocationInput = Partial<CreateLocationInput>;
 
 // ---- Jobs ------------------------------------------------------------------
 
@@ -247,6 +270,7 @@ export interface JobSummary {
   neighbourhood: string | null;
   city: string | null;
   applications_count: number;
+  selected_artisan_id?: string | null;
   published_at: string | null;
   created_at: string;
 }
@@ -269,6 +293,7 @@ export interface JobDetail extends JobSummary {
   latitude?: number | null;
   longitude?: number | null;
   location_notes?: string | null;
+  transport_fare?: number;
   payment_mode?: string;
   expires_at?: string | null;
   customer_id?: string;
@@ -412,11 +437,40 @@ export interface Application {
   created_at: string;
   // Artisan snapshot the backend joins in for the customer's review screen.
   artisan?: PublicArtisan | null;
+  artisan_profiles?: ArtisanProfile;
   job?: JobSummary | null;
   [key: string]: unknown;
 }
 
+export interface ArtisanProfile {
+  id: string;
+  availability_status: "AVAILABLE" | "UNAVAILABLE";
+  base_city: string;
+  business_name: string;
+  headline: string;
+  is_premium: boolean;
+  jobs_completed_count: number;
+  rating_average: number;
+  rating_count: number;
+  years_of_experience: number;
+  users: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    avatar_url: string | null;
+  };
+}
+
 // ---- Artisan ---------------------------------------------------------------
+
+/** A review snapshot embedded on the public artisan profile. */
+export interface PublicArtisanReview {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer_id?: string;
+}
 
 export interface PublicArtisan {
   id?: string;
@@ -437,10 +491,67 @@ export interface PublicArtisan {
   base_city?: string | null;
   base_state?: string | null;
   distance_km?: number | null;
+  is_premium?: boolean;
   services?: ArtisanService[];
   service_areas?: ServiceArea[];
+  /** The public profile endpoint returns camelCase `serviceAreas`. */
+  serviceAreas?: ServiceArea[];
   portfolio?: PortfolioItem[];
+  recentReviews?: PublicArtisanReview[];
+  /** The public profile endpoint nests the account under `user` (camelCase). */
+  user?: {
+    id?: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    avatarUrl?: string | null;
+    memberSince?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  } | null;
+  /** The backend joins the account row on directory listings. */
+  users?: {
+    id?: string;
+    first_name?: string | null;
+    last_name?: string | null;
+    avatar_url?: string | null;
+    phone?: string | null;
+  };
   [key: string]: unknown;
+}
+
+/** Account snapshot joined onto saved-artisan rows (GET /customers/saved). */
+export interface SavedArtisanAccount {
+  id?: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  avatar_url?: string | null;
+}
+
+/** Row shape returned by GET /customers/saved (a plain array, newest first). */
+export interface SavedArtisanRecord {
+  id: string;
+  created_at: string;
+  artisan:
+  | (PublicArtisan & {
+    /** The saved-artisan query aliases the joined account as `user`. */
+    user?: SavedArtisanAccount | null;
+  })
+  | null;
+}
+
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  memberSince: string;
+}
+
+export interface CustomerUserResponse {
+  user: User;
 }
 
 export interface ArtisanService {
@@ -467,6 +578,7 @@ export interface ServiceArea {
   neighbourhood?: string | null;
   city: string;
   state?: string | null;
+  lga?: string
   radius_km?: number | null;
 }
 
@@ -500,11 +612,19 @@ export interface ArtisanApplicationStatus {
 
 // ---- Messaging -------------------------------------------------------------
 
+export interface ConversationUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+}
+
 export interface Conversation {
   id: string;
   job_post_id: string;
   customer_id: string;
   artisan_id: string;
+  artisan_user_id?: string;
   status: string;
   last_message_at: string | null;
   last_message_preview: string | null;
@@ -512,6 +632,9 @@ export interface Conversation {
   message_count: number;
   // Backend joins a counterparty + job snapshot on GET /conversations/{id}.
   counterparty?: PublicArtisan & { first_name?: string | null; last_name?: string | null };
+
+  customer: ConversationUser | null;
+  artisan: ConversationUser | null;
   job?: JobSummary | null;
   [key: string]: unknown;
 }
@@ -527,6 +650,13 @@ export interface Message {
   created_at: string;
 }
 
+/** Keyset-paginated message page. The backend returns oldest-first `items`. */
+export interface MessagePage {
+  items: Message[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 // ---- Reviews ---------------------------------------------------------------
 
 export interface Review {
@@ -539,6 +669,12 @@ export interface Review {
   comment: string | null;
   created_at: string;
   reviewer_name?: string | null;
+  /** Joined by GET /reviews/artisans/:id so profiles can show who said it. */
+  reviewer?: {
+    first_name?: string | null;
+    last_name?: string | null;
+    avatar_url?: string | null;
+  } | null;
   [key: string]: unknown;
 }
 
@@ -549,6 +685,7 @@ export interface ReviewEligibility {
 }
 
 export interface ReviewSummary {
+  total?: number;
   average?: number;
   count?: number;
   distribution?: Record<string, number>;
@@ -592,6 +729,30 @@ export interface Notification {
   priority: string;
   read_at: string | null;
   created_at: string;
+}
+
+export interface NotificationPreferences {
+  user_id: string;
+  in_app_enabled: boolean;
+  email_enabled: boolean;
+  push_enabled: boolean;
+  sms_enabled: boolean;
+  muted_types: string[];
+}
+
+export interface UpdateNotificationPreferencesInput {
+  inAppEnabled?: boolean;
+  emailEnabled?: boolean;
+  pushEnabled?: boolean;
+  smsEnabled?: boolean;
+  mutedTypes?: string[];
+}
+
+export interface RegisterPushSubscriptionInput {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: { p256dh: string; auth: string };
+  deviceLabel?: string;
 }
 
 // ---- Storage ---------------------------------------------------------------

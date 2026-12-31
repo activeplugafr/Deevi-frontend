@@ -55,10 +55,14 @@ export function AppShell({
   const { user, role } = useAuth();
   const profileHref = role === "ARTISAN" ? "/artisan/profile" : role === "ADMIN" ? "/admin/profile" : "/profile";
 
+  const isDashboard = pathname === "/home";
+
+  console.log(user, 'userr')
+
   return (
     <div className="flex min-h-screen bg-canvas">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-brand-800 md:flex">
         <div className="flex h-16 items-center gap-2 px-5">
           <Link href={brandHref} aria-label="Deevi home">
             <Logo size={26} />
@@ -72,7 +76,7 @@ export function AppShell({
 
         <nav className="scroll-slim flex-1 overflow-y-auto px-3 py-2">
           {sectionLabel && (
-            <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-surface">
               {sectionLabel}
             </p>
           )}
@@ -87,11 +91,11 @@ export function AppShell({
                   className={cn(
                     "flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition",
                     active
-                      ? "bg-brand-600 text-white shadow-card"
-                      : "text-ink-soft hover:bg-brand-50 hover:text-brand-700",
+                      ? "text-ink-soft bg-brand-50 hover:text-brand-700"
+                      : "hover:bg-brand-600 text-white shadow-card",
                   )}
                 >
-                  <Icon size={19} className={active ? "text-white" : "text-muted"} />
+                  <Icon size={19} className={active ? "text-ink-soft" : "text-white"} />
                   <span className="flex-1">{item.label}</span>
                   {item.badge ? (
                     <span
@@ -116,7 +120,7 @@ export function AppShell({
               href={profileHref}
               className="flex items-center gap-3 rounded-card border border-line bg-canvas px-3 py-2.5 transition hover:border-brand-200"
             >
-              <Avatar src={user.avatarUrl} firstName={user.firstName} lastName={user.lastName} size={36} />
+              <Avatar src={user.avatarUrl ?? user.avatar_url} firstName={user.firstName} lastName={user.lastName} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink">
                   {fullName(user.firstName, user.lastName)}
@@ -150,7 +154,7 @@ export function AppShell({
         </header>
 
         <main className="min-w-0 flex-1 pb-24 md:pb-10">
-          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</div>
+          <div className={`mx-auto max-w-6xl  ${isDashboard && role === 'CUSTOMER' ? "px-4 py-6 sm:px-6" : "px-4 py-6 sm:px-6"}`}>{children}</div>
         </main>
       </div>
 

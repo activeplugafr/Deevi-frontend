@@ -15,6 +15,8 @@ import type {
   CategoryGroup,
   CustomerProfile,
   Location,
+  CreateLocationInput,
+  UpdateLocationInput,
   JobSummary,
   JobDetail,
   CreateJobInput,
@@ -24,12 +26,14 @@ import type {
   Application,
   CreateApplicationInput,
   PublicArtisan,
+  SavedArtisanRecord,
   ArtisanService,
   ServiceArea,
   VerificationDocument,
   ArtisanApplicationStatus,
   Conversation,
   Message,
+  MessagePage,
   Review,
   ReviewEligibility,
   ReviewSummary,
@@ -37,6 +41,9 @@ import type {
   ReportCategory,
   Dispute,
   Notification,
+  NotificationPreferences,
+  UpdateNotificationPreferencesInput,
+  RegisterPushSubscriptionInput,
   UploadTicket,
   StorageBucket,
   JobStatus,
@@ -45,6 +52,8 @@ import type {
   AdminUser,
   Urgency,
   DocumentType,
+  CustomerUserResponse,
+  VerificationStatus,
 } from "@/lib/types";
 
 // ---- Auth ------------------------------------------------------------------
@@ -96,7 +105,7 @@ export const usersApi = {
 type CustomerArtisanListParams = {
   page?: number;
   limit?: number;
-  verificationStatus?: JobStatus;
+  verificationStatus?: VerificationStatus;
   city?: string;
   serviceId?: string;
   q?: string;
@@ -105,20 +114,21 @@ type CustomerArtisanListParams = {
 
 export const customersApi = {
   me: () => http.get<CustomerProfile>("/customers/me"),
-  update: (input: { defaultLocationId?: string; preferredContact?: "IN_APP" | "PHONE" | "EMAIL" }) =>
+  update: (input: { defaultLocationId?: string; preferredContact?: "IN_APP" | "PHONE" | "EMAIL"; avatarUrl?: string }) =>
     http.patch<CustomerProfile>("/customers/me", input),
   locations: () => http.get<Location[]>("/customers/me/locations"),
-  createLocation: (input: Record<string, unknown>) =>
+  createLocation: (input: CreateLocationInput) =>
     http.post<Location>("/customers/me/locations", input),
-  updateLocation: (id: string, input: Record<string, unknown>) =>
+  updateLocation: (id: string, input: UpdateLocationInput) =>
     http.patch<Location>(`/customers/me/locations/${id}`, input),
   removeLocation: (id: string) => http.del<void>(`/customers/me/locations/${id}`),
-  artisans: (params?: CustomerArtisanListParams) => http.get<Paginated<unknown>>("/customers/artisans", params),
-  savedArtisans: () => http.get<unknown>("/customers/saved"),
+  artisans: (params?: CustomerArtisanListParams) => http.get<Paginated<PublicArtisan>>("/customers/artisans", params),
+  savedArtisans: () => http.get<SavedArtisanRecord[]>("/customers/saved"),
   artisanSavedStatus: (artisanId: string) => http.get<unknown>(`/customers/${artisanId}/saved-status`),
   saveArtisan: (artisanId: string) =>
-    http.post<unknown>(`/customers/saved/${artisanId}`, artisanId),
+    http.post<unknown>(`/customers/saved/${artisanId}`, {}),
   removeSavedArtisan: (artisanId: string) => http.del<void>(`/customers/saved/${artisanId}`),
+  publicProfile: (id: string) => http.get<CustomerUserResponse>(`/customers/${id}`),
 
 
 };
@@ -228,7 +238,7 @@ export const messagesApi = {
   unreadCount: () => http.get<{ count?: number; unread?: number; total?: number }>("/conversations/unread-count"),
   get: (id: string) => http.get<Conversation>(`/conversations/${id}`),
   messages: (id: string, params?: { limit?: number; before?: string }) =>
-    http.get<Paginated<Message>>(`/conversations/${id}/messages`, params),
+    http.get<MessagePage>(`/conversations/${id}/messages`, params),
   send: (id: string, input: { body?: string; attachmentPath?: string; attachmentMime?: string }) =>
     http.post<Message>(`/conversations/${id}/messages`, input),
   markRead: (id: string) => http.post<void>(`/conversations/${id}/read`),
@@ -281,6 +291,16 @@ export const notificationsApi = {
   markRead: (id: string) => http.patch<void>(`/notifications/${id}/read`),
   markAllRead: () => http.patch<void>("/notifications/read-all"),
   archive: (id: string) => http.del<void>(`/notifications/${id}`),
+  preferences: () => http.get<NotificationPreferences>("/notifications/preferences"),
+  updatePreferences: (input: UpdateNotificationPreferencesInput) =>
+    http.patch<NotificationPreferences>("/notifications/preferences", input),
+  pushPublicKey: () => http.get<{ publicKey: string }>("/notifications/push/public-key"),
+  registerPushSubscription: (input: RegisterPushSubscriptionInput) =>
+    http.post<void>("/notifications/push-subscriptions", input),
+  unregisterPushSubscription: (endpoint: string) =>
+    http.del<void>("/notifications/push-subscriptions", { endpoint }),
+  registerPushToken: (token: string) => http.post<void>("/notifications/push-tokens", { token }),
+  removePushToken: (token: string) => http.del<void>(`/notifications/push-tokens/${encodeURIComponent(token)}`),
 };
 
 // ---- Storage ---------------------------------------------------------------
