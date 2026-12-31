@@ -9,7 +9,12 @@ import { Stars } from "@/components/ui/bits";
 import { AsyncBoundary, EmptyState } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/Pagination";
 import { fullName, humanize } from "@/lib/format";
-import { IconSearch, IconMapPin, IconStar, IconShield } from "@/components/ui/icons";
+import {
+  IconSearch,
+  IconMapPin,
+  IconStar,
+  IconShield,
+} from "@/components/ui/icons";
 import { catalogueApi, customersApi } from "@/lib/api";
 import { useAsync, useDebounced, usePaginated } from "@/lib/hooks";
 import type { PublicArtisan } from "@/lib/types";
@@ -110,10 +115,12 @@ export default function ArtisansPage() {
 
   const artisans = useMemo(() => {
     const items = data?.items ?? [];
-    return (term ? items.filter((a) => matchesTerm(a, term)) : items).map(normalize);
+    return (term ? items.filter((a) => matchesTerm(a, term)) : items).map(
+      normalize,
+    );
   }, [data, term]);
 
-  const total = term ? artisans.length : data?.meta.total ?? artisans.length;
+  const total = term ? artisans.length : (data?.meta.total ?? artisans.length);
 
   return (
     <div className="space-y-6">
@@ -192,10 +199,16 @@ export default function ArtisansPage() {
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {artisans.map((a) => (
-            <ArtisanCard key={a.id} artisan={a} onView={() => router.push(`/artisans/${a.id}`)} />
+            <ArtisanCard
+              key={a.id}
+              artisan={a}
+              onView={() => router.push(`/artisans/${a.id}`)}
+            />
           ))}
         </div>
-        {!term && data && <Pagination meta={data.meta} page={page} onPage={setPage} />}
+        {!term && data && (
+          <Pagination meta={data.meta} page={page} onPage={setPage} />
+        )}
       </AsyncBoundary>
     </div>
   );
@@ -237,7 +250,8 @@ function ArtisanCard({
           <p className="truncate text-xs text-muted">{a.headline}</p>
           {a.location && (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-              <IconMapPin size={12} /> <span className="truncate">{a.location}</span>
+              <IconMapPin size={12} />{" "}
+              <span className="truncate">{a.location}</span>
             </p>
           )}
         </div>
@@ -251,8 +265,12 @@ function ArtisanCard({
               {a.rating > 0 ? a.rating.toFixed(1) : "New"}
             </span>
           </span>
-          {a.ratingCount > 0 && <span className="text-muted">({a.ratingCount})</span>}
-          {a.jobsCompleted > 0 && <span className="text-muted">· {a.jobsCompleted} jobs</span>}
+          {a.ratingCount > 0 && (
+            <span className="text-muted">({a.ratingCount})</span>
+          )}
+          {a.jobsCompleted > 0 && (
+            <span className="text-muted">· {a.jobsCompleted} jobs</span>
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">

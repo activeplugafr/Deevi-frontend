@@ -102,3 +102,24 @@ export function usePaginated<T>(
   const state = useAsync((signal) => fetcher(page, signal), [page, ...deps]);
   return { ...state, page, setPage };
 }
+
+/** Page number that goes back to 1 whenever `resetKey` changes. */
+export function usePage(resetKey: string) {
+  const [state, setState] = useState({ key: resetKey, page: 1 });
+
+  // Reset during render, so a request never goes out with new filters and the old page
+  if (state.key !== resetKey) {
+    setState({ key: resetKey, page: 1 });
+  }
+
+  const page = state.key === resetKey ? state.page : 1;
+
+  const setPage = useCallback((next: number | ((current: number) => number)) => {
+    setState((prev) => ({
+      ...prev,
+      page: typeof next === "function" ? next(prev.page) : next,
+    }));
+  }, []);
+
+  return [page, setPage] as const;
+}

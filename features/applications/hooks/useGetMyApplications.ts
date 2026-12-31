@@ -1,0 +1,25 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { usePage } from "@/lib/hooks";
+import { applicationsApi } from "../api/applications.api";
+import { applicationsQueryKeys } from "../api/applications.query-keys";
+import type { ApplicationListParams } from "../types";
+
+/** The signed-in artisan's own applications. `page` resets when filters change. */
+export function useGetMyApplications(
+  filters?: Omit<ApplicationListParams, "page">,
+) {
+  const filterKey = JSON.stringify(filters ?? {});
+  const [page, setPage] = usePage(filterKey);
+
+  const params: ApplicationListParams = { ...filters, page };
+
+  const query = useQuery({
+    queryKey: applicationsQueryKeys.myApplications(params),
+    queryFn: () => applicationsApi.mine(params),
+    placeholderData: keepPreviousData,
+  });
+
+  return { ...query, page, setPage };
+}

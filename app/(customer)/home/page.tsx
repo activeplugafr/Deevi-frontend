@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { catalogueApi, jobsApi } from "@/lib/api";
 import { useAsync, useDebounced } from "@/lib/hooks";
 import { useAuth } from "@/lib/auth/context";
-import { Card } from "@/components/ui/primitives";
+import { Card, Avatar } from "@/components/ui/primitives";
 import { Input } from "@/components/ui/primitives";
 import { LinkButton } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -18,10 +18,36 @@ import {
   IconScissors,
   IconTruck,
   IconGrid,
+  IconMapPin,
+  IconStar,
 } from "@/components/ui/icons";
 import { timeAgo } from "@/lib/format";
 import type { CategoryGroup } from "@/lib/types";
 import { CategoryGroups } from "@/components/customer/Category";
+// Adjust to wherever your hook file lives
+import { useGetCustomerArtisans } from "@/features/customers/hooks/useGetCustomerArtisans";
+
+type HomeArtisan = {
+  id: string;
+  business_name: string | null;
+  headline: string | null;
+  base_city: string | null;
+  rating_average: number;
+  rating_count: number;
+  users: {
+    first_name?: string;
+    last_name?: string;
+    avatar_url?: string;
+  } | null;
+};
+
+function getArtisans(response: unknown): HomeArtisan[] {
+  if (Array.isArray(response)) return response;
+  const page = response as
+    | { items?: HomeArtisan[]; data?: HomeArtisan[] }
+    | undefined;
+  return page?.items ?? page?.data ?? [];
+}
 import { DiscoverArtisans } from "@/components/customer/DiscoverArtisans";
 
 const GROUP_META: Record<
@@ -70,6 +96,18 @@ export default function CustomerHome() {
     [debounced],
   );
   const { data: recent } = useAsync(() => jobsApi.mine({ limit: 3 }), []);
+
+  const {
+    data: artisansResponse,
+    isPending: artisansLoading,
+    isError: artisansError,
+  } = useGetCustomerArtisans();
+  const artisans = getArtisans(artisansResponse).slice(0, 4);
+  // const { data: savedArtisans, loading: savedArtisansLoading } = useAsync(
+  //   () => customersApi.savedArtisans(),
+  //   [],
+  // );
+  // const { data: tree, loading: treeLoading } = useAsync(() => catalogueApi.tree(), []);
 
   function goToJob(serviceId: string, serviceName: string) {
     const params = new URLSearchParams({ serviceId, serviceName });
@@ -164,50 +202,50 @@ export default function CustomerHome() {
               </div>
             </div>
           ) : ( */}
-            <div className="z-20 mt-2 py-3 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
-              <div className="px-4 pb-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-3">
-                  Explore services
-                </p>
+          <div className="z-20 mt-2 py-3 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+            <div className="px-4 pb-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-3">
+                Explore services
+              </p>
 
-                {treeLoading ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="skeleton h-9 rounded-lg" />
+              {treeLoading ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="skeleton h-9 rounded-lg" />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  {(tree ?? [])
+                    .flatMap((category) =>
+                      (category.services ?? []).map((service) => ({
+                        id: service.id,
+                        name: service.name,
+                      })),
+                    )
+                    .slice(0, 12)
+                    .map((service) => (
+                      <button
+                        key={service.id}
+                        onClick={() => goToJob(service.id, service.name)}
+                        className="flex items-center  cursor-pointer justify-between gap-2 px-3 py-2 text-sm text-ink hover:bg-canvas transition"
+                      >
+                        <span>{service.name}</span>
+                        <IconChevronRight size={14} className="text-muted" />
+                      </button>
                     ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    {(tree ?? [])
-                      .flatMap((category) =>
-                        (category.services ?? []).map((service) => ({
-                          id: service.id,
-                          name: service.name,
-                        })),
-                      )
-                      .slice(0, 12)
-                      .map((service) => (
-                        <button
-                          key={service.id}
-                          onClick={() => goToJob(service.id, service.name)}
-                          className="flex items-center  cursor-pointer justify-between gap-2 px-3 py-2 text-sm text-ink hover:bg-canvas transition"
-                        >
-                          <span>{service.name}</span>
-                          <IconChevronRight size={14} className="text-muted" />
-                        </button>
-                      ))}
 
-                    {(tree ?? []).every(
-                      (category) => !category.services?.length,
-                    ) && (
-                      <p className="col-span-2 text-sm text-muted">
-                        No services available yet.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
+                  {(tree ?? []).every(
+                    (category) => !category.services?.length,
+                  ) && (
+                    <p className="col-span-2 text-sm text-muted">
+                      No services available yet.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
+          </div>
           {/*  )} */}
         </div>
       </section>
@@ -267,7 +305,7 @@ export default function CustomerHome() {
       {/* Recent jobs */}
       {recent && recent.items.length > 0 && (
         <section>
-          <div className="mb-3 flex items-center justify-between">
+          <div className="py-4 flex items-center justify-between">
             <h2 className="text-base font-semibold text-ink">
               Your recent jobs
             </h2>
@@ -296,6 +334,91 @@ export default function CustomerHome() {
           </div>
         </section>
       )}
+
+      {/* Artisans */}
+      <section>
+        <div className="flex items-center justify-between py-4">
+          <h2 className="mb-3 text-base font-semibold text-ink">
+            Artisans for you
+          </h2>
+          {/* <div className="flex justify-center"> */}
+          <Link
+            href="/artisans"
+            className="text-sm font-semibold text-brand-600"
+          >
+            View all
+          </Link>
+          {/* </div> */}
+        </div>
+
+        {artisansLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="skeleton h-32 rounded-xl" />
+            ))}
+          </div>
+        ) : artisans.length === 0 ? (
+          <Card className="p-6 text-center text-sm text-muted">
+            {artisansError
+              ? "We couldn't load artisans right now."
+              : "No artisans available yet."}
+          </Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {artisans.map((a) => {
+              const personName = [a.users?.first_name, a.users?.last_name]
+                .filter(Boolean)
+                .join(" ");
+              const name = a.business_name || personName || "Artisan";
+
+              return (
+                <Link key={a.id} href={`/artisans/${a.id}`}>
+                  <Card className="h-full p-3.5 transition hover:border-brand-200 hover:shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <Avatar
+                        src={a.users?.avatar_url}
+                        firstName={a.users?.first_name ?? name}
+                        lastName={a.users?.last_name ?? ""}
+                        size={44}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {name}
+                        </p>
+                        {a.headline && (
+                          <p className="truncate text-xs text-muted">
+                            {a.headline}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted">
+                      <span className="flex min-w-0 items-center gap-1">
+                        {a.base_city && (
+                          <>
+                            <IconMapPin size={12} />
+                            <span className="truncate">{a.base_city}</span>
+                          </>
+                        )}
+                      </span>
+                      {a.rating_count > 0 ? (
+                        <span className="flex items-center gap-1">
+                          <IconStar size={12} />{" "}
+                          {Number(a.rating_average).toFixed(1)} (
+                          {a.rating_count})
+                        </span>
+                      ) : (
+                        <span>New</span>
+                      )}
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
